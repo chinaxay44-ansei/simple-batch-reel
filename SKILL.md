@@ -1,0 +1,45 @@
+---
+name: simple-batch-reel
+description: 用轻量参考风格快速批量包装用户已有的真人或数字人口播视频，完成字幕识别校正、素材与Emoji、可编辑工程和MP4；支持先做好并确认样片后扩充风格。不生成口播人物。
+---
+
+# 简洁批量口播包装
+
+独立、自包含的轻量流程。当前已验证风格见 [styles/index.json](styles/index.json)，只有 **简洁清单风 `clean-list`**：全屏人物、顶部白色标题、左侧递进编号、胸前黑底白字/黄色关键词字幕、下方随台词切换的单幅素材。不要把未验证的新配色声称为已支持风格。
+
+## 选路
+
+- 已有风格：按名字或ID选择，只读对应预设；仅有一个且用户未指定时，告知采用 `clean-list` 即可继续。详见 [制作和批量运行](references/workflow.md)。
+- 新风格/用户提供新参考：执行 [新增风格](references/add-style.md)。先做视频、和用户调好，再封装注册，不能先编一个推测风格。
+- 已有口播是必要输入。默认保留原声、只做原语言文字版；翻译、配音和其他语言版本只在用户要求时追加。
+
+## 制作原则
+
+1. 下载、缓存、npm、渲染和临时文件优先放用户指定的D/E盘工作目录。Skill自带相对路径资源，不依赖原作者工程或另一份skill。
+2. Groq Whisper Large V3优先，失败自动Deepgram nova-3；使用自带 `scripts/transcribe_video.py`，只上传提取的音轨。必须由当前AI通读、校正、按语义重分字幕后保存 `reviewed:true` 的字幕JSON。保留原始响应及时间，不能把原稿直接标为已校正；不下载本地识别/翻译模型。
+3. 简洁清单风字幕用短句、紧凑直角黑底、白字与黄色关键词；按语种和阅读速度分句。沿用真实时间，不均分伪造逐词高亮。小数点、缩写和校正后的词必须正确显示。
+4. 按全文语义安排素材和清单；讲到哪里再揭示对应项或数值。素材、字幕不得压住眼口；原声从单个人物视频输出一次，插入视频静音。尊重参考的简洁程度，不继承复杂风格的强制素材数量或双语交付。
+5. 图片、视频、音效只从Pixabay / Mixkit获取，Emoji可用官方Noto。普通意象直接素材网搜索并检查候选；略需定制、难搜或需要透明叠加的物件直接AI生图，按需要选择透明/非透明参数，不走“库存图再抠图”。GPT优先自身 `imagegen`；其他模型用自带RunningHub economy图片客户端。详见 [素材与图片生成](references/media.md)，不生成AI视频。
+
+## 最短执行路径
+
+以下 `<skill>` 表示本目录实际路径，工作路径由本次任务提供。
+
+```text
+python <skill>/scripts/transcribe_video.py --video INPUT.mp4 --out NEW_WORK/asr
+python <skill>/scripts/prepare.py --video INPUT.mp4 --captions reviewed.json --plan plan.json --out NEW_PROJECT
+```
+
+识别后先由AI产出校正版 `reviewed.json` 和 `plan.json`，结构见 [工程数据](references/project-schema.md)。进入新工程运行 `npm ci`、`npm run check`，用 `node render.mjs stills --times 1,8,30` 看关键帧，必要时 `node render.mjs preview --start 0 --end 5` 看低清片段；检查后将工程 `status` 设为 `ready`，再 `node render.mjs video`。
+
+多条视频分别准备校正字幕与内容计划，再集中执行：
+
+```text
+python <skill>/scripts/batch.py --manifest batch.json --install --render --npm-cache E:/Caches/npm
+```
+
+每条任务独立工程和输出；失败写报告并保留已成功任务，不把失败任务当成功，也不为失败识别循环请求。已准备工程不自动覆盖。
+
+## 交付与验证
+
+交付完整MP4、校正字幕、可编辑工程及已落地的本地素材。用手机大小检查字幕、人脸裁切和清单；确认首尾、素材进出、数值揭示与原声时序；检查片长、音轨和是否黑帧。说明实际做过的验证，不声称没有执行的全片听审。共享skill包不包含用户视频、实际job、凭据、node_modules、浏览器和缓存；资源与安装要点见 [制作和批量运行](references/workflow.md)。

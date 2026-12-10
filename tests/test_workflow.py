@@ -1,0 +1,139 @@
+"""Offline behavioral checks using real tiny video/image files on the work drive."""
+from __future__ import annotations
+import copy
+import json
+import os
+from pathlib import Path
+import shutil
+import subprocess
+import sys
+import tempfile
+import unittest
+
+SKILL = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(SKILL / 'scripts'))
+from prepare import PrepareError, prepare, read_json
+
+
+class WorkflowTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        if not shutil.which('ffmpeg') or not shutil.which('ffprobe'):
+            raise unittest.SkipTest('ffmpeg/ffprobe required for real-media tests')
+        parent = Path(os.environ.get('SIMPLE_REEL_TEST_DIR', str(SKILL.parent / 'validation'))).resolve()
+        parent.mkdir(parents=True, exist_ok=True)
+        cls.temp = tempfile.TemporaryDirectory(prefix='simple-reel-tests-', dir=parent)
+        cls.root = Path(cls.temp.name)
+        cls.video = cls.root / 'speaker source.mp4'
+        subprocess.run(['ffmpeg', '-hide_banner', '-loglevel', 'error', '-f', 'lavfi', '-i', 'color=c=navy:s=180x320:r=25:d=1', '-f', 'lavfi', '-i', 'anullsrc=r=48000:cl=mono', '-t', '1', '-c:v', 'libx264', '-pix_fmt', 'yuv420p', '-c:a', 'aac', str(cls.video)], check=True, capture_output=True)
+        from PIL import Image
+        Image.new('RGBA', (32, 32), (20, 100, 60, 0)).save(cls.root / 'transparent.png')
+        Image.new('RGB', (32, 32), 'green').save(cls.root / 'opaque.png')
+
+    @classmethod
+    def tearDownClass(cls):
+        if hasattr(cls, 'temp'):
+            cls.temp.cleanup()
+
+    def setUp(self):
+        self.case = self.root / self._testMethodName
+        self.case.mkdir()
+        self.plan = {'style': 'clean-list', 'title': 'Test reel', 'subline': '(local test)', 'status': 'ready', 'outputName': 'test-reel', 'assets': {'transparent': '../transparent.png', 'opaque': '../opaque.png', 'clip': '../speaker source.mp4'}}
+        self.captions = {'reviewed': True, 'language': 'en', 'captions': [{'text': 'Hello world.', 'start': .1, 'end': .9}]}
+        self.plan_path = self.case / 'plan.json'
+        self.caps_path = self.case / 'reviewed.json'
+        self.out = self.case / 'portable project'
+        self.write()
+
+    def write(self):
+        self.plan_path.write_text(json.dumps(self.plan), encoding='utf-8')
+        self.caps_path.write_text(json.dumps(self.captions), encoding='utf-8')
+
+    def run_prepare(self):
+        return prepare(self.video, self.caps_path, self.plan_path, self.out)
+
+    def test_project_copies_only_local_referenced_assets_and_fonts(self):
+        self.plan['inserts'] = [{'kind': 'sticker', 'src': 'transparent', 'start': .1, 'end': .9}]
+        self.write()
+        result = self.run_prepare()
+        self.assertEqual(result['status'], 'prepared')
+        project = read_json(self.out / 'project.json')
+        self.assertEqual(project['durationSeconds'], 1.0)
+        self.assertNotIn('words', project['captions'][0])
+        self.assertEqual(project['inserts'][0]['src'], 'assets/media/transparent.png')
+        for relative in [project['speaker']['src'], *project['font'].values(), project['inserts'][0]['src']]:
+            self.assertTrue((self.out / 'public' / relative).is_file())
+        self.assertFalse((self.out / 'public/assets/media/opaque.png').exists())
+        self.assertNotIn(str(self.root), (self.out / 'project.json').read_text(encoding='utf-8'))
+        self.assertIn('00:00:00,100 --> 00:00:00,900\nHello world.', (self.out / 'captions.srt').read_text(encoding='utf-8'))
+        self.assertEqual(read_json(self.out / 'reviewed-captions.json'), self.captions)
+        original = (self.out / 'project.json').read_bytes()
+        with self.assertRaisesRegex(PrepareError, 'already exists'):
+            self.run_prepare()
+        self.assertEqual((self.out / 'project.json').read_bytes(), original)
+
+    def test_raw_asr_and_mismatched_corrected_words_are_rejected(self):
+        self.captions['reviewed'] = False
+        self.write()
+        with self.assertRaisesRegex(PrepareError, 'AI-reviewed'):
+            self.run_prepare()
+        self.assertFalse(self.out.exists())
+        self.captions['reviewed'] = True
+        self.captions['captions'][0]['words'] = [{'text': 'Wrong', 'start': .1, 'end': .9}]
+        self.write()
+        with self.assertRaisesRegex(PrepareError, 'words do not match'):
+            self.run_prepare()
+        self.assertFalse(self.out.exists())
+
+    def test_opaque_sticker_and_short_video_are_rejected(self):
+        self.plan['inserts'] = [{'kind': 'sticker', 'src': 'opaque', 'start': .1, 'end': .9}]
+        self.write()
+        with self.assertRaisesRegex(PrepareError, 'no transparent pixels'):
+            self.run_prepare()
+        self.plan['inserts'] = [{'kind': 'video', 'src': 'clip', 'start': .1, 'end': .9, 'trim': .5}]
+        self.write()
+        with self.assertRaisesRegex(PrepareError, 'too short'):
+            self.run_prepare()
+        self.assertFalse(self.out.exists())
+
+    def test_unknown_token_and_caption_overrun_are_rejected(self):
+        self.plan['tokenOverrides'] = {'captionSizTypo': 50}
+        self.write()
+        with self.assertRaisesRegex(PrepareError, 'Unknown tokenOverrides'):
+            self.run_prepare()
+        self.plan.pop('tokenOverrides')
+        self.captions['captions'][0]['end'] = 2
+        self.write()
+        with self.assertRaisesRegex(PrepareError, 'must be <='):
+            self.run_prepare()
+
+    def test_font_glyph_gap_is_actionable(self):
+        self.plan['title'] = 'A \U0010ffff'
+        self.write()
+        with self.assertRaisesRegex(PrepareError, 'lacks required characters'):
+            self.run_prepare()
+        self.assertFalse(self.out.exists())
+
+    def test_batch_keeps_success_after_an_independent_job_failure(self):
+        bad = self.case / 'unreviewed.json'
+        bad.write_text(json.dumps({**self.captions, 'reviewed': False}), encoding='utf-8')
+        manifest = self.case / 'jobs.json'
+        manifest.write_text(json.dumps({'jobs': [
+            {'id': 'bad', 'video': '../speaker source.mp4', 'captions': 'unreviewed.json', 'plan': 'plan.json', 'out': 'bad-out'},
+            {'id': 'good', 'video': '../speaker source.mp4', 'captions': 'reviewed.json', 'plan': 'plan.json', 'out': 'good-out'},
+        ]}), encoding='utf-8')
+        report = self.case / 'report.json'
+        command = [sys.executable, str(SKILL / 'scripts/batch.py'), '--manifest', str(manifest), '--report', str(report)]
+        result = subprocess.run(command, capture_output=True, text=True, encoding='utf-8', errors='replace')
+        self.assertEqual(result.returncode, 1, result.stderr)
+        data = read_json(report)
+        self.assertTrue(data['complete'])
+        self.assertEqual([x['status'] for x in data['results']], ['failed', 'prepared'])
+        self.assertFalse((self.case / 'bad-out').exists())
+        self.assertTrue((self.case / 'good-out/project.json').is_file())
+        self.assertEqual(subprocess.run(command, capture_output=True).returncode, 1)
+        self.assertEqual(read_json(report), data)
+
+
+if __name__ == '__main__':
+    unittest.main()

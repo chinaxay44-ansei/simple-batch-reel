@@ -1,0 +1,32 @@
+export type Word={text:string;start:number;end:number};
+export type Caption={text:string;start:number;end:number;words?:Word[]};
+export type Phase={at:number;eyebrow?:string;text:string;suffix?:string};
+export type Insert={start:number;end:number;kind:'image'|'video'|'sticker'|'tiles'|'card'|'document';src?:string;trim?:number;fit?:'cover'|'contain';x?:number;y?:number;width?:number;height?:number;tiles?:{text:string;color?:string}[];eyebrow?:string;text?:string;suffix?:string;phases?:Phase[]};
+export type Tokens={
+  background:string;text:string;titleTop:number;titleSize:number;sublineSize:number;titleTracking:number;
+  captionTop:number;captionSize:number;captionMaxWidth:number;captionPadX:number;captionPadY:number;captionBg:string;captionText:string;captionAccent:string;
+  listTop:number;listLeft:number;listSize:number;numberSize:number;listGap:number;
+  imageX:number;imageY:number;imageWidth:number;imageHeight:number;stickerX:number;stickerY:number;stickerWidth:number;stickerHeight:number;cardBg:string;cardText:string;
+};
+export type Project={
+  schemaVersion:1;status:'draft'|'ready';style:{id:string;renderer:string;tokens:Tokens};
+  durationSeconds:number;fps:number;language:string;direction:'ltr'|'rtl';outputName:string;
+  title:string;subline?:string;speaker:{src:string;scale:number;x:number;y:number};font:{regular:string;bold:string};
+  captions:Caption[];keywords:string[];list:{at:number;text:string}[];headlineChanges:{at:number;title:string;subline?:string}[];
+  inserts:Insert[];emojis:{src:string;start:number;end:number;x:number;y:number;size?:number}[];sounds:{src:string;start:number;volume?:number}[];
+};
+export function localPath(s:string):string{
+  if(typeof s!=='string'||!s||s.startsWith('/')||s.includes('\\')||s.split('/').some(s=>s==='..'||s==='.')||/^[a-z]+:/i.test(s))throw new Error(`Expected public-relative local file: ${s}`);
+  return s;
+}
+export function mediaPaths(p:Project):string[]{return [p.speaker.src,p.font.regular,p.font.bold,...p.inserts.flatMap(i=>i.src?[i.src]:[]),...p.emojis.map(i=>i.src),...p.sounds.map(i=>i.src)].map(localPath);}
+export function validateProject(p:Project):void{
+  if(p.schemaVersion!==1||!Number.isFinite(p.durationSeconds)||p.durationSeconds<=0||!Number.isInteger(p.fps)||p.fps<1)throw new Error('Invalid project version, duration or fps');
+  if(!['draft','ready'].includes(p.status)||!['ltr','rtl'].includes(p.direction))throw new Error('Invalid status/direction');
+  const timing=(s:number,e:number)=>{if(!Number.isFinite(s)||!Number.isFinite(e)||s<0||s>=e||e>p.durationSeconds+.001)throw new Error(`Invalid time range ${s}–${e}`);};
+  let end=0;
+  for(const c of p.captions){timing(c.start,c.end);if(c.start<end-.001||!c.text.trim())throw new Error('Empty/overlapping caption');end=c.end;}
+  for(const i of p.inserts){timing(i.start,i.end);if(!['image','video','sticker','tiles','card','document'].includes(i.kind))throw new Error(`Unsupported insert: ${i.kind}`);}
+  for(const e of p.emojis)timing(e.start,e.end);
+  mediaPaths(p);
+}

@@ -1,0 +1,14 @@
+__pycache__/
+*.py[cod]
+.venv/
+node_modules/
+.cache/
+.remotion/
+out/
+build/
+validation/
+.env
+.env.*
+!.env.example
+*.partial
+*.partial.mp4

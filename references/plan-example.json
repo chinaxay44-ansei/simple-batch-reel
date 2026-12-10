@@ -1,0 +1,32 @@
+{
+  "style": "clean-list",
+  "status": "draft",
+  "outputName": "my-reel-01",
+  "language": "en",
+  "direction": "ltr",
+  "fps": 25,
+  "title": "Three useful ideas",
+  "subline": "(a short introduction)",
+  "speaker": {"scale": 1.1, "x": 0, "y": -60},
+  "keywords": ["first", "next", "simple"],
+  "list": [
+    {"at": 2, "text": "FIRST IDEA"},
+    {"at": 5, "text": "NEXT IDEA"},
+    {"at": 8, "text": "START SIMPLE"}
+  ],
+  "assets": {
+    "photo": "media/your-selected-photo.jpg",
+    "sticker": "media/your-generated-transparent.png"
+  },
+  "inserts": [
+    {"start": 2, "end": 4, "kind": "image", "src": "photo"},
+    {"start": 5, "end": 7, "kind": "sticker", "src": "sticker"},
+    {"start": 8, "end": 10, "kind": "card", "text": "START", "phases": [
+      {"at": 8, "text": "START"},
+      {"at": 9, "text": "SIMPLE"}
+    ]}
+  ],
+  "headlineChanges": [],
+  "emojis": [],
+  "sounds": []
+}

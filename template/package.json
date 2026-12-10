@@ -1,0 +1,9 @@
+{
+  "name":"simple-batch-reel-app",
+  "version":"1.0.0",
+  "private":true,
+  "engines":{"node":">=22.13.0"},
+  "scripts":{"studio":"remotion studio src/index.ts","check":"tsc --noEmit","render":"node render.mjs video","preview":"node render.mjs preview","stills":"node render.mjs stills"},
+  "dependencies":{"remotion":"4.0.549","@remotion/cli":"4.0.549","@remotion/bundler":"4.0.549","@remotion/renderer":"4.0.549","@remotion/gif":"4.0.549","react":"19.3.1","react-dom":"19.3.1"},
+  "devDependencies":{"@types/react":"19.3.0","typescript":"5.9.3"}
+}

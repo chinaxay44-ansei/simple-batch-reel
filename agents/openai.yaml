@@ -1,0 +1,4 @@
+interface:
+  display_name: "简洁批量口播包装"
+  short_description: "按已确认的参考风格快速批量包装口播，支持验证样片后扩充风格"
+  default_prompt: "使用 $simple-batch-reel 按简洁清单风批量包装这些口播视频。"

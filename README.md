@@ -1,0 +1,49 @@
+# simple-batch-reel · 简洁批量口播包装
+
+将已有真人或数字人口播视频，按已确认的参考风格快速包装成竖屏视频。交付 MP4、校正字幕和可编辑 Remotion 工程。
+
+当前风格：**简洁清单风 `clean-list`**。全屏人物、顶部白色标题、递进清单、黑底白字和黄色关键词字幕，下方随台词切换图片、实拍视频或透明贴纸。
+
+## 使用
+
+把仓库目录放入支持本地 Skill 的 AI 工具的 skills 目录，或直接让 AI 读取 [SKILL.md](SKILL.md)。在 Codex 中可说：
+
+> 使用 $simple-batch-reel，按简洁清单风批量包装这个文件夹的口播视频。
+
+环境：Python 3.10+、Node.js 22.13+、npm、FFmpeg/ffprobe、curl。
+
+```sh
+python -m pip install -r scripts/requirements.txt
+python scripts/doctor.py --workdir /path/to/reel-work
+```
+
+识别与素材服务按需读取环境变量：`GROQ_API_KEY`、`DEEPGRAM_API_KEY`、`PIXABAY_API_KEY`；非 GPT 模型使用 RunningHub 图片备用时设置 `RUNNINGHUB_API_KEY`。下载、缓存和任务工程优先放空间充裕的 D/E 盘。
+
+AI 先识别并校正字幕、编写每条视频的素材和时间线计划，然后运行：
+
+```sh
+python scripts/prepare.py --video input.mp4 --captions reviewed.json --plan plan.json --out new-project
+cd new-project
+npm ci
+npm run check
+node render.mjs preview --start 0 --end 5
+```
+
+审看关键帧和预览后，把工程 `project.json` 的 `status` 设为 `ready`，再运行 `node render.mjs video`。完整参数、批量任务和数据格式见 [制作流程](references/workflow.md) 与 [工程数据](references/project-schema.md)。
+
+## 批量与风格扩展
+
+- Groq 优先识别，失败后用 Deepgram；原稿必须经 AI 校正。
+- Pixabay / Mixkit 搜索普通意象素材，定制或透明叠加物件用 AI 生图，Emoji 使用本地 Noto 素材。
+- 每条任务独立工程和结果报告，一条失败后继续其余任务。
+- 新增风格时，先每两秒抽帧分析参考，做好真实样片并与用户调定，再提取参数和组件注册。详见 [新增风格](references/add-style.md)。
+
+风格目录与模板自包含，运行不依赖 `talking-head-reel` 或示范工程；当前仅收录已验证的 `clean-list`。
+
+## 验证
+
+```sh
+python -m unittest discover -s tests -v
+```
+
+已通过六项真实微型媒体测试及独立渲染验证，覆盖字幕校正一致性、字体缺字、透明贴纸、素材时长、时间越界、拒绝覆盖和批量失败隔离。
