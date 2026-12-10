@@ -129,6 +129,19 @@ class WorkflowTests(unittest.TestCase):
             self.run_prepare()
         self.assertFalse(self.out.exists())
 
+    def test_prepare_includes_style_cover_frame_and_title(self):
+        self.plan['cover'] = {'timeSeconds': .5, 'title': 'A useful cover title'}
+        self.write()
+        self.run_prepare()
+        project = read_json(self.out / 'project.json')
+        self.assertEqual(project['cover'], {'timeSeconds': .5, 'title': 'A useful cover title'})
+        self.out.rename(self.case / 'first project')
+        self.out = self.case / 'second project'
+        self.plan['cover']['timeSeconds'] = 2
+        self.write()
+        with self.assertRaisesRegex(PrepareError, 'cover.timeSeconds.*duration'):
+            self.run_prepare()
+
     def test_font_glyph_gap_is_actionable(self):
         self.plan['title'] = 'A \U0010ffff'
         self.write()

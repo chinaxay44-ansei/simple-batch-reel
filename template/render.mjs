@@ -37,11 +37,24 @@ if(mode==='stills'){
   }
   const name=option('--output',`${p.outputName}${preview?'-preview':''}.mp4`);
   if(path.basename(name)!==name||!name.endsWith('.mp4'))throw new Error('--output must be a plain .mp4 filename, inside out/');
-  const output=uniqueOutput(name);const partial=output.replace(/\.mp4$/,'.partial.mp4');
+  const output=uniqueOutput(name);const cover=preview?null:output.replace(/\.mp4$/,'-cover.jpg');
+  if(cover&&existsSync(cover))throw new Error(`Cover exists; choose a new --output: ${cover}`);
+  const partial=output.replace(/\.mp4$/,'.partial.mp4');
   if(existsSync(partial))throw new Error(`Partial render exists: ${partial}; inspect or remove it before retrying.`);
   let previous=-1;
   try{
     await renderMedia({serveUrl,composition,browserExecutable,outputLocation:partial,codec:'h264',audioCodec:'aac',crf:preview?25:18,x264Preset:'fast',concurrency:4,scale:preview?0.5:1,frameRange,onProgress:p=>{const n=Math.floor(p.progress*10)*10;if(n!==previous){console.log(`Render ${n}%`);previous=n;}}});
     renameSync(partial,output);console.log(`Saved ${output}`);
+    if(cover){
+      const coverComposition=await selectComposition({serveUrl,id:'Cover',browserExecutable});
+      const coverTime=p.cover?.timeSeconds??p.durationSeconds/2;
+      const coverFrame=Math.min(coverComposition.durationInFrames-1,Math.max(0,Math.round(coverTime*p.fps)));
+      const coverPartial=cover.replace(/\.jpg$/,'.partial.jpg');
+      if(existsSync(coverPartial))throw new Error(`Partial cover exists; inspect or remove it before retrying: ${coverPartial}`);
+      try{
+        await renderStill({serveUrl,composition:coverComposition,browserExecutable,output:coverPartial,frame:coverFrame,imageFormat:'jpeg',jpegQuality:94});
+        renameSync(coverPartial,cover);console.log(`Saved ${cover}`);
+      }catch(e){if(existsSync(coverPartial))unlinkSync(coverPartial);throw e;}
+    }
   }catch(e){if(existsSync(partial))unlinkSync(partial);throw e;}
 }

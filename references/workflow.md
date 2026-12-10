@@ -18,7 +18,7 @@ Python 3.10+、Node.js（按模板package.json的engines）、npm、FFmpeg/ffpro
 4. 根据全文制作每条视频自己的plan、搜索/生成素材。可复用风格字体、布局和过渡，不能复用另一条口播的文案和时序；素材决策见 [media.md](media.md)。
 5. `prepare.py --video VIDEO --captions reviewed.json --plan plan.json --out NEW_PROJECT`。输入路径相对当前命令目录；plan内素材/字体相对plan文件。脚本复制模板、原视频、素材和字体，校验后写自包含project.json。缺文件、缺字、时间越界和错误透明贴纸明确失败。已有输出不覆盖。
 6. 新工程内 `npm ci --cache E:/Caches/npm`、`npm run check`。`node render.mjs stills --times 1,8,30` 看片长内关键帧；`node render.mjs preview --start 0 --end 5` 看动作和声音。检查清单首次揭示、素材切换、最长字幕、结尾和数值出现。
-7. 当前AI完成QA后把project.json的status从draft改为ready，正式导出 `node render.mjs video`。这是制作状态，不额外要求用户批准每条日常批次；新增风格才按用户要求先调样片再沉淀。
+7. 当前AI完成QA后把project.json的status从draft改为ready，正式导出 `node render.mjs video`。渲染成功后同一命令会从`cover.timeSeconds`指定的成片时间线帧生成同名 `-cover.jpg`，默认取中段并叠加与风格一致的大标题。检查封面完整性与人物遮挡；如需换帧或缩短标题，改project.json的cover后重渲染到新输出名。预览及stills仅供检查，不产出封面。这是制作状态，不额外要求用户批准每条日常批次；新增风格才按用户要求先调样片再沉淀。
 
 ## 一批视频
 
@@ -42,7 +42,7 @@ python <skill>/scripts/batch.py --manifest batch.json
 python <skill>/scripts/batch.py --manifest new-batch.json --install --render --npm-cache E:/Caches/npm
 ```
 
-`--install` 在每个新工程安装依赖，`--render` 导出视频；不要对已创建out重新prepare。成功工程从工程内继续render，失败任务按报告修正后选新out。`--report PATH` 指定报告；默认manifest同级生成带时间戳报告。一条失败继续后续任务，最终有失败则非零退出。
+`--install` 在每个新工程安装依赖，`--render` 导出视频和对应封面；不要对已创建out重新prepare。成功工程从工程内继续render，失败任务按报告修正后选新out。`--report PATH` 指定报告；默认manifest同级生成带时间戳报告。一条失败继续后续任务，最终有失败则非零退出。
 
 ## 迁移与分享
 

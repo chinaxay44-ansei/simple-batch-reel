@@ -14,6 +14,7 @@ export type Tokens={
 export type Project={
   schemaVersion:1;status:'draft'|'ready';style:{id:string;renderer:string;tokens:Tokens};
   durationSeconds:number;fps:number;language:string;direction:'ltr'|'rtl';outputName:string;
+  cover?:{timeSeconds:number;title:string};
   title:string;subline?:string;speaker:{src:string;scale:number;x:number;y:number};font:{regular:string;bold:string};
   captions:Caption[];keywords:string[];list:{at:number;text:string}[];headlineChanges:{at:number;title:string;subline?:string}[];
   inserts:Insert[];emojis:{src:string;start:number;end:number;x:number;y:number;size?:number}[];sounds:{src:string;start:number;volume?:number}[];
@@ -26,6 +27,7 @@ export function mediaPaths(p:Project):string[]{return [p.speaker.src,p.font.regu
 export function validateProject(p:Project):void{
   if(p.schemaVersion!==1||!Number.isFinite(p.durationSeconds)||p.durationSeconds<=0||!Number.isInteger(p.fps)||p.fps<1)throw new Error('Invalid project version, duration or fps');
   if(!['draft','ready'].includes(p.status)||!['ltr','rtl'].includes(p.direction))throw new Error('Invalid status/direction');
+  if(p.cover&&(!Number.isFinite(p.cover.timeSeconds)||p.cover.timeSeconds<0||p.cover.timeSeconds>p.durationSeconds||!p.cover.title.trim()))throw new Error('Invalid cover time or title');
   const timing=(s:number,e:number)=>{if(!Number.isFinite(s)||!Number.isFinite(e)||s<0||s>=e||e>p.durationSeconds+.001)throw new Error(`Invalid time range ${s}–${e}`);};
   let end=0;
   for(const c of p.captions){timing(c.start,c.end);if(c.start<end-.001||!c.text.trim())throw new Error('Empty/overlapping caption');end=c.end;}

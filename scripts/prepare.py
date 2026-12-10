@@ -265,6 +265,14 @@ def prepare(video, captions, plan, out):
         'speaker': {'src': 'assets/input/speaker' + video.suffix.lower(), 'scale': scale, 'x': sx, 'y': sy},
         'captions': cues, 'outputName': output_name,
     }
+    cover = config.get('cover', {})
+    if not isinstance(cover, dict):
+        raise PrepareError('cover must be an object with optional timeSeconds and title.')
+    cover_time = number(cover.get('timeSeconds', min(duration * .5, max(0, duration - 1 / fps))), 'cover.timeSeconds', 0)
+    if cover_time > duration:
+        raise PrepareError(f'cover.timeSeconds must be within the video duration (<= {duration:.3f}s).')
+    cover_title = text(cover.get('title', project['title']), 'cover.title')
+    project['cover'] = {'timeSeconds': cover_time, 'title': cover_title}
     assets = config.get('assets', {})
     if not isinstance(assets, dict) or any(not isinstance(k, str) or not KEY.fullmatch(k) for k in assets):
         raise PrepareError('assets must map simple alphanumeric/hyphen/underscore keys to local files.')
@@ -412,7 +420,7 @@ def prepare(video, captions, plan, out):
             for value in value:
                 collect(value)
 
-    collect({key: project[key] for key in ('title', 'subline', 'captions', 'list', 'headlineChanges', 'inserts')})
+    collect({key: project[key] for key in ('title', 'subline', 'cover', 'captions', 'list', 'headlineChanges', 'inserts')})
     if style['renderer'] == 'closeup-mint':
         content.extend(c['text'].upper() for c in project['captions'])
     if style['renderer'] == 'news-banner':
