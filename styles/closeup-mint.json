@@ -2,13 +2,13 @@
   "id":"closeup-mint","name":"近景薄荷字幕风","renderer":"closeup-mint",
   "tokens":{
     "background":"#151515","text":"#111111",
-    "titleTop":130,"titleSize":46,"sublineSize":40,"titleTracking":0,"titleDuration":5.1,
-    "captionTop":1510,"captionSize":46,"captionMaxWidth":990,"captionPadX":0,"captionPadY":0,
+    "titleTop":200,"titleSize":52,"sublineSize":40,"titleTracking":0,"titleDelay":0.5,"titleDuration":5.1,
+    "captionTop":1010,"captionSize":46,"captionMaxWidth":990,"captionPadX":0,"captionPadY":0,
     "captionBg":"transparent","captionText":"#ffffff","captionAccent":"#80e0d3","captionStroke":6,
     "listTop":805,"listLeft":108,"listSize":31,"numberSize":50,"listGap":74,
     "imageX":670,"imageY":125,"imageWidth":260,"imageHeight":200,
     "stickerX":670,"stickerY":125,"stickerWidth":260,"stickerHeight":200,
     "cardBg":"#faf9f5","cardText":"#181818"
   },
-  "validatedWith":"用户认可的风格2样片：人物近景、开头白底分行标题、短句白字黑描边与薄荷绿逐词强调、顶部少量素材。"
+  "validatedWith":"风格2样片及用户调整：人物近景、延迟显示的白底分行标题、中央短句白字黑描边与薄荷绿逐词强调；默认无需图片。"
 }

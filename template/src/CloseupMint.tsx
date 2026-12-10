@@ -10,7 +10,7 @@ export const CloseupMint:React.FC<{p:Project}>=({p})=>{
   const titleLines=heading.title.split('\n').filter(Boolean);
   return <AbsoluteFill lang={p.language} style={{background:t.background,fontFamily:'SimpleReel,sans-serif',overflow:'hidden'}}>
     <OffthreadVideo src={staticFile(p.speaker.src)} style={{width:'100%',height:'100%',objectFit:'cover',transform:`translate(${p.speaker.x}px,${p.speaker.y}px) scale(${p.speaker.scale})`,transformOrigin:'center center'}}/>
-    {sec<(t.titleDuration??5.1)&&<div dir={p.direction} style={{position:'absolute',top:t.titleTop,left:40,right:40,textAlign:'center',fontSize:t.titleSize,lineHeight:1.18,fontWeight:700,color:t.text,zIndex:25}}>
+    {sec>=(t.titleDelay??0.5)&&sec<(t.titleDelay??0.5)+(t.titleDuration??5.1)&&<div dir={p.direction} style={{position:'absolute',top:t.titleTop,left:40,right:40,textAlign:'center',fontSize:t.titleSize,lineHeight:1.18,fontWeight:700,color:t.text,zIndex:25}}>
       {titleLines.map((line,i)=><div key={i}><span style={{background:'#fff',borderRadius:7,padding:'2px 12px',boxShadow:'0 2px 4px #0003',boxDecorationBreak:'clone'}}>{line}</span></div>)}
       {heading.subline&&<div><span style={{background:'#fff',borderRadius:7,padding:'2px 12px',fontSize:t.sublineSize,boxDecorationBreak:'clone'}}>{heading.subline}</span></div>}
     </div>}
