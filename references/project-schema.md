@@ -43,7 +43,7 @@
 
 按片长删除不适用的示例。title/subline短，正文来自实际口播；list可为空，不强制四项。`headlineChanges:[{at,title,subline?}]` 在CTA等位置改标题。fps选适合源视频的值。x/y是1080×1920画布像素平移，scale是人物缩放，先看关键帧再调整。
 
-`closeup-mint` 默认不使用图片，省略 `inserts` 和 `emojis`；用户特别要求时可按需配置。用 `title` 中的 `\n` 分行显示开场白底标题，`tokenOverrides.titleDelay` 和 `titleDuration` 控制出现时刻与持续秒数；省略 `list` 和 `headlineChanges`。字幕居中并按真实词级时间变色，没有词级时间时整句显示。根据实际人物调整 `speaker.scale/x/y` 与字幕位置。默认使用随包字体；如需接近样片的粗窄字体，可通过 `font.regular` / `font.bold` 指定本地字库，确保覆盖大写字幕和所有文字。
+`closeup-mint` 默认不使用图片，省略 `inserts` 和 `emojis`；用户特别要求时可按需配置。用 `title` 中的 `\n` 分行显示开场白底标题，`tokenOverrides.titleDelay` 和 `titleDuration` 控制出现时刻与持续秒数；省略 `list` 和 `headlineChanges`。`titleTop` 是画布像素，预设值只是起点；每条片先查看开场人物构图，通过 `tokenOverrides.titleTop` 调整，让标题避开人物头部。字幕居中并按真实词级时间变色，没有词级时间时整句显示。根据实际人物调整 `speaker.scale/x/y` 与字幕位置。默认使用随包字体；如需接近样片的粗窄字体，可通过 `font.regular` / `font.bold` 指定本地字库，确保覆盖大写字幕和所有文字。
 
 assets只收本地路径，路径相对plan，可用本地绝对路径；先下载再登记，不把URL留给renderer。src引用asset key；prepare复制到public/assets/media并替换成工程相对路径。`font:{regular:"fonts/regular.ttf",bold:"fonts/bold.ttf"}` 覆盖默认字体，路径相对plan，必须覆盖全部可见文字。
 
