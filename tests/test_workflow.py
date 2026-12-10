@@ -107,6 +107,28 @@ class WorkflowTests(unittest.TestCase):
         with self.assertRaisesRegex(PrepareError, 'must be <='):
             self.run_prepare()
 
+    def test_news_banner_style_prepares_two_top_images(self):
+        self.plan.update(style='news-banner', title='ETF BASICS: FOUR POINTS', subline='(A beginner guide)')
+        self.plan['assets'] = {'chart': '../opaque.png', 'phone': '../opaque.png'}
+        self.plan['inserts'] = [
+            {'start': 0, 'end': 1, 'kind': 'image', 'src': 'chart', 'x': 50, 'y': 50, 'width': 440, 'height': 220},
+            {'start': 0, 'end': 1, 'kind': 'image', 'src': 'phone', 'x': 590, 'y': 50, 'width': 440, 'height': 220},
+        ]
+        self.write()
+        result = self.run_prepare()
+        self.assertEqual(result['style'], 'news-banner')
+        project = read_json(self.out / 'project.json')
+        self.assertEqual(project['style']['renderer'], 'news-banner')
+        self.assertEqual(len(project['inserts']), 2)
+        self.assertTrue(all((self.out / 'public' / item['src']).is_file() for item in project['inserts']))
+
+    def test_news_banner_rejects_unsupported_list_overlays(self):
+        self.plan.update(style='news-banner', list=[{'at': .2, 'text': 'A POINT'}])
+        self.write()
+        with self.assertRaisesRegex(PrepareError, 'does not support list or headlineChanges'):
+            self.run_prepare()
+        self.assertFalse(self.out.exists())
+
     def test_font_glyph_gap_is_actionable(self):
         self.plan['title'] = 'A \U0010ffff'
         self.write()

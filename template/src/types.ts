@@ -8,6 +8,8 @@ export type Tokens={
   listTop:number;listLeft:number;listSize:number;numberSize:number;listGap:number;
   imageX:number;imageY:number;imageWidth:number;imageHeight:number;stickerX:number;stickerY:number;stickerWidth:number;stickerHeight:number;cardBg:string;cardText:string;
   titleDuration?:number;titleDelay?:number;captionStroke?:number;
+  bannerHeight?:number;bannerPadX?:number;bannerPadY?:number;bannerRadius?:number;bannerBg?:string;
+  sublineTop?:number;sublinePadX?:number;sublinePadY?:number;sublineRadius?:number;sublineBg?:string;sublineText?:string;captionShadow?:string;
 };
 export type Project={
   schemaVersion:1;status:'draft'|'ready';style:{id:string;renderer:string;tokens:Tokens};

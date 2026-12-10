@@ -330,6 +330,8 @@ def prepare(video, captions, plan, out):
             raise PrepareError(f'{key} must be ordered by at.')
     if style['renderer'] == 'closeup-mint' and (project['list'] or project['headlineChanges']):
         raise PrepareError('closeup-mint uses one opening title and no numbered list; omit list and headlineChanges.')
+    if style['renderer'] == 'news-banner' and (project['list'] or project['headlineChanges']):
+        raise PrepareError('news-banner does not support list or headlineChanges; omit those fields.')
     project['inserts'] = []
     for i, row in enumerate(rows('inserts')):
         label = f'inserts[{i}]'
@@ -413,6 +415,8 @@ def prepare(video, captions, plan, out):
     collect({key: project[key] for key in ('title', 'subline', 'captions', 'list', 'headlineChanges', 'inserts')})
     if style['renderer'] == 'closeup-mint':
         content.extend(c['text'].upper() for c in project['captions'])
+    if style['renderer'] == 'news-banner':
+        content.append(project['title'].upper())
     if project['list']:
         content.append(''.join(str(i + 1) + '.' for i in range(len(project['list']))))
     characters = {c for c in ''.join(content) if not c.isspace() and unicodedata.category(c) != 'Cf' and not 0xfe00 <= ord(c) <= 0xfe0f}

@@ -1,0 +1,15 @@
+{
+  "id":"news-banner",
+  "name":"红条双图风",
+  "renderer":"news-banner",
+  "tokens":{
+    "background":"#141414","text":"#ffffff",
+    "titleTop":264,"titleSize":54,"sublineSize":36,"titleTracking":0,"bannerHeight":106,"bannerPadX":16,"bannerPadY":15,"bannerRadius":18,"bannerBg":"#ed1936",
+    "sublineTop":385,"sublinePadX":18,"sublinePadY":11,"sublineRadius":14,"sublineBg":"#ffffff","sublineText":"#151515",
+    "captionTop":1385,"captionSize":54,"captionMaxWidth":984,"captionStroke":3,"captionText":"#ffffff","captionShadow":"0 3px 5px #000",
+    "listTop":805,"listLeft":108,"listSize":31,"numberSize":50,"listGap":74,
+    "imageX":58,"imageY":50,"imageWidth":470,"imageHeight":245,"imageGap":24,
+    "stickerX":58,"stickerY":50,"stickerWidth":470,"stickerHeight":245,"cardBg":"#faf9f5","cardText":"#181818"
+  },
+  "validatedWith":"已完成的第三种风格ETF试制样片：两张并排顶部图、红色主标题条、白色副标题卡、连续人物口播与放大字幕。模板不含ETF文案或媒体。"
+}

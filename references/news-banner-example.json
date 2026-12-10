@@ -1,0 +1,23 @@
+{
+  "style": "news-banner",
+  "status": "draft",
+  "outputName": "news-reel-01",
+  "language": "en",
+  "direction": "ltr",
+  "fps": 25,
+  "title": "ETF BASICS: FOUR THINGS TO KNOW",
+  "subline": "(A beginner's guide)",
+  "speaker": {"scale": 1.16, "x": 0, "y": -70},
+  "assets": {
+    "chart": "media/chart.jpg",
+    "phone": "media/phone.jpg"
+  },
+  "inserts": [
+    {"start": 0, "end": 60, "kind": "image", "src": "chart", "x": 58, "y": 50, "width": 470, "height": 245},
+    {"start": 0, "end": 60, "kind": "image", "src": "phone", "x": 552, "y": 50, "width": 470, "height": 245}
+  ],
+  "list": [],
+  "headlineChanges": [],
+  "emojis": [],
+  "sounds": []
+}

@@ -3,9 +3,10 @@ import {Composition,cancelRender,continueRender,delayRender,staticFile} from 're
 import data from '../project.json';
 import {CleanList} from './CleanList';
 import {CloseupMint} from './CloseupMint';
+import {NewsBanner} from './NewsBanner';
 import {mediaPaths,validateProject,type Project} from './types';
 const project=data as unknown as Project;
-const renderers:Record<string,React.FC<{p:Project}>>={'clean-list':CleanList,'closeup-mint':CloseupMint};
+const renderers:Record<string,React.FC<{p:Project}>>={'clean-list':CleanList,'closeup-mint':CloseupMint,'news-banner':NewsBanner};
 const Scene:React.FC=()=>{
   const [handle]=useState(()=>delayRender('Loading local project files'));
   useEffect(()=>{
