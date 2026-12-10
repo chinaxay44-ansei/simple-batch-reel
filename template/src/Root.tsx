@@ -2,9 +2,10 @@ import React,{useEffect,useState} from 'react';
 import {Composition,cancelRender,continueRender,delayRender,staticFile} from 'remotion';
 import data from '../project.json';
 import {CleanList} from './CleanList';
+import {CloseupMint} from './CloseupMint';
 import {mediaPaths,validateProject,type Project} from './types';
 const project=data as unknown as Project;
-const renderers:Record<string,React.FC<{p:Project}>>={'clean-list':CleanList};
+const renderers:Record<string,React.FC<{p:Project}>>={'clean-list':CleanList,'closeup-mint':CloseupMint};
 const Scene:React.FC=()=>{
   const [handle]=useState(()=>delayRender('Loading local project files'));
   useEffect(()=>{

@@ -7,6 +7,7 @@ export type Tokens={
   captionTop:number;captionSize:number;captionMaxWidth:number;captionPadX:number;captionPadY:number;captionBg:string;captionText:string;captionAccent:string;
   listTop:number;listLeft:number;listSize:number;numberSize:number;listGap:number;
   imageX:number;imageY:number;imageWidth:number;imageHeight:number;stickerX:number;stickerY:number;stickerWidth:number;stickerHeight:number;cardBg:string;cardText:string;
+  titleDuration?:number;captionStroke?:number;
 };
 export type Project={
   schemaVersion:1;status:'draft'|'ready';style:{id:string;renderer:string;tokens:Tokens};

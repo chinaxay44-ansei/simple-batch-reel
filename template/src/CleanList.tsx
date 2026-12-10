@@ -18,7 +18,7 @@ const CaptionLayer:React.FC<{p:Project}>=({p})=>{
     </div>
   </div>;
 };
-const InsertLayer:React.FC<{p:Project;item:Insert}>=({p,item})=>{
+export const InsertLayer:React.FC<{p:Project;item:Insert}>=({p,item})=>{
   const f=useCurrentFrame();const {fps}=useVideoConfig();const t=p.style.tokens;const sec=f/fps+item.start;
   const v=ease(f/(fps*.22));const sticker=item.kind==='sticker';
   const width=item.width??(sticker?t.stickerWidth:t.imageWidth);const height=item.height??(sticker?t.stickerHeight:t.imageHeight);
@@ -40,9 +40,12 @@ const InsertLayer:React.FC<{p:Project;item:Insert}>=({p,item})=>{
     </div>}
   </div>;
 };
-const EmojiLayer:React.FC<{e:Project['emojis'][number]}>=({e})=>{
+export const EmojiLayer:React.FC<{e:Project['emojis'][number]}>=({e})=>{
   const f=useCurrentFrame();const {fps}=useVideoConfig();const v=ease(f/(fps*.28));const size=e.size??116;
-  return <Gif src={asset(e.src)} width={size} height={size} fit='contain' style={{position:'absolute',left:e.x,top:e.y+Math.sin(f/15)*4,transform:`scale(${v})`,zIndex:22,filter:'drop-shadow(0 4px 6px #0004)'}}/>;
+  const style:React.CSSProperties={position:'absolute',left:e.x,top:e.y+Math.sin(f/15)*4,transform:`scale(${v})`,zIndex:22,filter:'drop-shadow(0 4px 6px #0004)',objectFit:'contain'};
+  return /\.gif$/i.test(e.src)
+    ? <Gif src={asset(e.src)} width={size} height={size} fit='contain' style={style}/>
+    : <Img src={asset(e.src)} width={size} height={size} style={style}/>;
 };
 export const CleanList:React.FC<{p:Project}>=({p})=>{
   const {fps}=useVideoConfig();const sec=useCurrentFrame()/fps;const t=p.style.tokens;
