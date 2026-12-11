@@ -1,0 +1,32 @@
+{
+  "width": 1080,
+  "height": 1920,
+  "fps": 30,
+  "durationSeconds": 12,
+  "video": null,
+  "titleTop": "SAMPLE PRODUCT GUIDE",
+  "titleHighlight": "RANKING DEMO",
+  "rows": [
+    {"id":"S", "label":"S", "color":"#f05459", "textColor":"#ffffff"},
+    {"id":"A", "label":"A", "color":"#ffa642", "textColor":"#20252b"},
+    {"id":"B", "label":"B", "color":"#f5d940", "textColor":"#20252b"},
+    {"id":"C", "label":"C", "color":"#53bf74", "textColor":"#ffffff"},
+    {"id":"D", "label":"D", "color":"#36a3e6", "textColor":"#ffffff"}
+  ],
+  "items": [
+    {"name":"DEMO 1", "rowId":"S", "at":1.2, "image":"demo/item-1.svg"},
+    {"name":"DEMO 2", "rowId":"S", "at":1.85, "image":"demo/item-2.svg"},
+    {"name":"DEMO 3", "rowId":"A", "at":4.2, "image":"demo/item-3.svg"}
+  ],
+  "captions": [
+    {"start":0.25,"end":2.7,"text":"This is a timing and layout demo."},
+    {"start":3.0,"end":5.8,"text":"Replace these items with your own media."},
+    {"start":6.2,"end":11.4,"text":"Check subtitles and occupied rows together."}
+  ],
+  "layout": {
+    "boardTop":0.62, "boardBottom":0.96, "boardLeft":0.065, "boardWidth":0.87,
+    "captionTop":0.77, "captionHeight":0.13,
+    "popTop":0.57, "popScale":2.15,
+    "popInSeconds":0.17, "holdSeconds":0.83, "flySeconds":0.23
+  }
+}

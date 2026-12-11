@@ -1,0 +1,19 @@
+{
+  "name": "ranking-video-template",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Portable data-driven Remotion ranking-video template",
+  "engines": {"node": ">=20.19.0"},
+  "dependencies": {
+    "@remotion/cli": "4.0.549",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "remotion": "4.0.549"
+  },
+  "devDependencies": {"@types/react": "19.3.0", "typescript": "5.9.3"},
+  "scripts": {
+    "studio": "remotion studio --no-open",
+    "check": "tsc --noEmit",
+    "render": "node render.mjs"
+  }
+}

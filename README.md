@@ -4,6 +4,8 @@
 
 当前风格：**简洁清单风 `clean-list`**（标题、递进清单、黑底白黄字幕）、**近景薄荷字幕风 `closeup-mint`**（人物近景、开场标题、居中字幕与薄荷绿逐词强调，默认不加图片）和 **红条双图风 `news-banner`**（顶部并排图片、红色主标题条、白色副标题卡、白字描边字幕）。
 
+另有**盘点分级榜模式**：对象随口播弹出、飞入所属分类栏并持续保留，适用于分级榜和红黑榜。该模式使用独立工程和配置，详见[盘点制作流程](references/ranking-workflow.md)。
+
 ## 使用
 
 把仓库目录放入支持本地 Skill 的 AI 工具的 skills 目录，或直接让 AI 读取 [SKILL.md](SKILL.md)。在 Codex 中可说：
@@ -29,7 +31,7 @@ npm run check
 node render.mjs preview --start 0 --end 5
 ```
 
-审看关键帧和预览后，把工程 `project.json` 的 `status` 设为 `ready`，再运行 `node render.mjs video`。完整参数、批量任务和数据格式见 [制作流程](references/workflow.md) 与 [工程数据](references/project-schema.md)。
+审看关键帧和预览后，把工程 `project.json` 的 `status` 设为 `ready`，再运行 `node render.mjs video`，正式导出视频及封面。完整参数、批量任务和数据格式见 [制作流程](references/workflow.md) 与 [工程数据](references/project-schema.md)。盘点模式按独立工程逐条渲染，暂不使用该批量命令。
 
 ## 批量与风格扩展
 
