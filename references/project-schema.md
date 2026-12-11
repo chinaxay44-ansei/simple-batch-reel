@@ -46,7 +46,7 @@
 
 `cover`可选；省略时使用口播标题，并从视频中段取帧。正式渲染MP4后自动生成同名 `-cover.jpg`，按当前风格叠加大标题。指定 `timeSeconds` 可选取避开动作、字幕或人物的画面，`title` 可用更短、更适合封面的标题。封面帧必须落在视频时长内。
 
-`closeup-mint` 默认不使用图片，省略 `inserts` 和 `emojis`；用户特别要求时可按需配置。用 `title` 中的 `\n` 分行显示开场白底标题，`tokenOverrides.titleDelay` 和 `titleDuration` 控制出现时刻与持续秒数；省略 `list` 和 `headlineChanges`。`titleTop` 是画布像素，预设值只是起点；每条片先查看开场人物构图，通过 `tokenOverrides.titleTop` 调整，让标题避开人物眼睛。字幕居中并按真实词级时间变色，没有词级时间时整句显示。根据实际人物调整 `speaker.scale/x/y` 与字幕位置。默认使用随包字体；如需接近样片的粗窄字体，可通过 `font.regular` / `font.bold` 指定本地字库，确保覆盖大写字幕和所有文字。
+`closeup-mint` 默认不使用图片，省略 `inserts` 和 `emojis`；用户特别要求时可按需配置。用 `title` 中的 `\n` 分行显示开场白底标题，`tokenOverrides.titleDelay` 和 `titleDuration` 控制出现时刻与持续秒数；省略 `list` 和 `headlineChanges`。`titleTop` 为画布像素，默认 1440，即 1920 高画布的 3/4 处，代表标题上边缘。检查标题出现期间是否挡住人物眼睛：只有挡住眼睛时才通过 `tokenOverrides.titleTop` 调整；挡住额头无需调整。检查长标题和副标题没有超出画面，合理换行或缩短文案。字幕居中并按真实词级时间变色，没有词级时间时整句显示。根据实际人物调整 `speaker.scale/x/y` 与字幕位置。默认使用随包字体；如需接近样片的粗窄字体，可通过 `font.regular` / `font.bold` 指定本地字库，确保覆盖大写字幕和所有文字。
 
 `news-banner` 使用 `title` 作为红条大标题、`subline` 作为白卡副标题，必须省略 `list` 和 `headlineChanges`，prepare会拒绝这个renderer未实现的字段。顶部双图是每条任务自己的素材：在 `assets` 声明两张图片，并在 `inserts` 用 `kind:"image"` 指定本地文件、时间范围及 `x/y/width/height`；建议从 `start:0` 显示至片尾。标题保持短句，保证单行适配红条。字幕用较大白字和黑描边，不做逐词变色；按语义分短句。完整字段示例见 [news-banner-example.json](news-banner-example.json)。
 
