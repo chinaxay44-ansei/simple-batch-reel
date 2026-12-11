@@ -17,8 +17,8 @@ Python 3.10+、Node.js（按模板package.json的engines）、npm、FFmpeg/ffpro
 3. AI完整阅读、校正错词；按真实词时间重排短句，英文通常2–5词，其他语种按短语/阅读速度处理。输出 [工程数据](project-schema.md) 的reviewed.json。`reviewed:true` 表示实际完成AI校正，不是脚本默认值。已有用户字幕可跳过API，但仍需检查。
 4. 根据全文制作每条视频自己的plan、搜索/生成素材。可复用风格字体、布局和过渡，不能复用另一条口播的文案和时序；素材决策见 [media.md](media.md)。
 5. `prepare.py --video VIDEO --captions reviewed.json --plan plan.json --out NEW_PROJECT`。输入路径相对当前命令目录；plan内素材/字体相对plan文件。脚本复制模板、原视频、素材和字体，校验后写自包含project.json。缺文件、缺字、时间越界和错误透明贴纸明确失败。已有输出不覆盖。
-6. 新工程内 `npm ci --cache E:/Caches/npm`、`npm run check`。`node render.mjs stills --times 1,8,30` 看片长内关键帧；`node render.mjs preview --start 0 --end 5` 看动作和声音。检查清单首次揭示、素材切换、最长字幕、结尾和数值出现。
-7. 当前AI完成QA后把project.json的status从draft改为ready，正式导出 `node render.mjs video`。渲染成功后同一命令会从`cover.timeSeconds`指定的成片时间线帧生成同名 `-cover.jpg`，默认取中段并叠加与风格一致的大标题。检查封面完整性与人物遮挡；如需换帧或缩短标题，改project.json的cover后重渲染到新输出名。预览及stills仅供检查，不产出封面。这是制作状态，不额外要求用户批准每条日常批次；新增风格才按用户要求先调样片再沉淀。
+6. 新工程内 `npm ci --cache E:/Caches/npm`、`npm run check`。`node render.mjs stills --times 1,8,30` 看片长内关键帧；`node render.mjs preview --start 0 --end 5` 看动作和声音。按 SKILL.md 的 Instagram 安全区检查核心要素完整范围和人物运动；预设不自动保证合规，必要时调整工程再复验。检查清单首次揭示、素材切换、最长字幕、结尾和数值出现。
+7. 当前AI完成QA后把project.json的status从draft改为ready，正式导出 `node render.mjs video`。渲染成功后同一命令会从`cover.timeSeconds`指定的成片时间线帧生成同名 `-cover.jpg`，默认取中段并叠加与风格一致的大标题。检查封面核心内容的安全区、完整性与人物遮挡；如需换帧或缩短标题，改project.json的cover后重渲染到新输出名。预览及stills仅供检查，不产出封面。这是制作状态，不额外要求用户批准每条日常批次；新增风格才按用户要求先调样片再沉淀。
 
 ## 一批视频
 
