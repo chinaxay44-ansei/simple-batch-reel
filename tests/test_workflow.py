@@ -26,6 +26,8 @@ class WorkflowTests(unittest.TestCase):
         cls.root = Path(cls.temp.name)
         cls.video = cls.root / 'speaker source.mp4'
         subprocess.run(['ffmpeg', '-hide_banner', '-loglevel', 'error', '-f', 'lavfi', '-i', 'color=c=navy:s=180x320:r=25:d=1', '-f', 'lavfi', '-i', 'anullsrc=r=48000:cl=mono', '-t', '1', '-c:v', 'libx264', '-pix_fmt', 'yuv420p', '-c:a', 'aac', str(cls.video)], check=True, capture_output=True)
+        cls.head = cls.root / 'head.webm'
+        subprocess.run(['ffmpeg', '-hide_banner', '-loglevel', 'error', '-f', 'lavfi', '-i', 'color=c=white@0.5:s=180x320:r=25:d=1,format=rgba', '-c:v', 'libvpx-vp9', '-pix_fmt', 'yuva420p', '-auto-alt-ref', '0', '-deadline', 'realtime', str(cls.head)], check=True, capture_output=True)
         from PIL import Image
         Image.new('RGBA', (32, 32), (20, 100, 60, 0)).save(cls.root / 'transparent.png')
         Image.new('RGB', (32, 32), 'green').save(cls.root / 'opaque.png')
@@ -126,6 +128,35 @@ class WorkflowTests(unittest.TestCase):
         self.plan.update(style='news-banner', list=[{'at': .2, 'text': 'A POINT'}])
         self.write()
         with self.assertRaisesRegex(PrepareError, 'does not support list or headlineChanges'):
+            self.run_prepare()
+        self.assertFalse(self.out.exists())
+
+    def test_editorial_prepares_portable_foreground_and_sections(self):
+        self.plan.update(style='editorial-split', editorial={
+            'headSrc': 'head', 'sections': [{'at': 0, 'title': '01', 'subline': 'chapter', 'dark': False}],
+            'outro': {'at': .8, 'title': 'Thanks', 'subline': 'See you'},
+        })
+        self.plan['assets']['head'] = '../head.webm'
+        self.write()
+        self.run_prepare()
+        project = read_json(self.out / 'project.json')
+        self.assertEqual(project['editorial']['headSrc'], 'assets/media/head.webm')
+        self.assertEqual(project['editorial']['sections'][0]['title'], '01')
+        for relative in [project['editorial']['headSrc'], *project['font'].values()]:
+            self.assertTrue((self.out / 'public' / relative).is_file())
+        self.assertIn('italic', project['font'])
+
+    def test_editorial_rejects_missing_alpha_and_unordered_sections(self):
+        self.plan.update(style='editorial-split', editorial={
+            'headSrc': 'clip', 'sections': [{'at': 0, 'title': '01'}],
+        })
+        self.write()
+        with self.assertRaisesRegex(PrepareError, 'VP9 WebM'):
+            self.run_prepare()
+        self.plan['assets']['head'] = '../head.webm'
+        self.plan['editorial'] = {'headSrc': 'head', 'sections': [{'at': .2, 'title': '01'}]}
+        self.write()
+        with self.assertRaisesRegex(PrepareError, 'start at 0'):
             self.run_prepare()
         self.assertFalse(self.out.exists())
 

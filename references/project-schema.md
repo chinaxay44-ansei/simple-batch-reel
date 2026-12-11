@@ -50,6 +50,8 @@
 
 `news-banner` 使用 `title` 作为红条大标题、`subline` 作为白卡副标题，必须省略 `list` 和 `headlineChanges`，prepare会拒绝这个renderer未实现的字段。顶部双图是每条任务自己的素材：在 `assets` 声明两张图片，并在 `inserts` 用 `kind:"image"` 指定本地文件、时间范围及 `x/y/width/height`；建议从 `start:0` 显示至片尾。标题保持短句，保证单行适配红条。字幕用较大白字和黑描边，不做逐词变色；按语义分短句。完整字段示例见 [news-banner-example.json](news-banner-example.json)。
 
+`editorial-split` 使用 `editorial.headSrc`、`sections` 和可选 `outro` 描述人物前景与章节。素材制作、字段示例、可调参数和检查步骤见 [杂志分屏制作](editorial-split.md)。
+
 assets只收本地路径，路径相对plan，可用本地绝对路径；先下载再登记，不把URL留给renderer。src引用asset key；prepare复制到public/assets/media并替换成工程相对路径。`font:{regular:"fonts/regular.ttf",bold:"fonts/bold.ttf"}` 覆盖默认字体，路径相对plan，必须覆盖全部可见文字。
 
 `tokenOverrides`只允许所选预设已有键，用于本条人物位置等微调，不用它声明未验证风格。

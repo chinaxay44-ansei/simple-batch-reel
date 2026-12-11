@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import argparse
 from copy import deepcopy
+from fractions import Fraction
 import hashlib
 import json
 import math
@@ -307,6 +308,67 @@ def prepare(video, captions, plan, out):
         asset_facts[dst] = {'sha256': sha256(path), **info}
         return dst
 
+    if style['renderer'] == 'editorial-split':
+        editorial = config.get('editorial')
+        if not isinstance(editorial, dict):
+            raise PrepareError('editorial-split requires an editorial object with headSrc and sections.')
+        head_key = editorial.get('headSrc')
+        if not isinstance(head_key, str) or head_key not in assets:
+            raise PrepareError('editorial.headSrc must name the transparent video in plan.assets.')
+        head_path = local_file(assets[head_key], plan.parent, 'editorial.headSrc')
+        head_meta, head_duration = probe(head_path)
+        head_stream = next((s for s in head_meta.get('streams', []) if s.get('codec_type') == 'video'), None)
+        source_stream = next(s for s in meta['streams'] if s.get('codec_type') == 'video')
+        if (head_path.suffix.lower() != '.webm' or not head_stream or head_stream.get('codec_name') != 'vp9'
+                or str(head_stream.get('tags', {}).get('alpha_mode', '')) != '1'):
+            raise PrepareError('editorial.headSrc must be a VP9 WebM with an alpha channel (alpha_mode=1).')
+        if (head_stream.get('width'), head_stream.get('height')) != (source_stream.get('width'), source_stream.get('height')):
+            raise PrepareError('editorial.headSrc must have the same dimensions as the source video.')
+        def stream_rate(stream):
+            for key in ('avg_frame_rate', 'r_frame_rate'):
+                try:
+                    rate = Fraction(stream.get(key, ''))
+                    if rate > 0:
+                        return rate
+                except (TypeError, ValueError, ZeroDivisionError):
+                    pass
+            raise PrepareError('Cannot read source or editorial.headSrc frame rate; inspect both files.')
+        source_rate, head_rate = stream_rate(source_stream), stream_rate(head_stream)
+        if source_rate <= 0 or head_rate != source_rate:
+            raise PrepareError('editorial.headSrc must have the same frame rate as the source video.')
+        if abs(head_duration - duration) > max(.1, 2 / float(source_rate)):
+            raise PrepareError('editorial.headSrc duration must match the source video; keep the same start time.')
+        section_rows = editorial.get('sections')
+        if not isinstance(section_rows, list) or not section_rows or any(not isinstance(row, dict) for row in section_rows):
+            raise PrepareError('editorial.sections must be a nonempty array of objects.')
+        sections = []
+        for i, row in enumerate(section_rows):
+            label = f'editorial.sections[{i}]'
+            item = {'at': number(row.get('at'), f'{label}.at', 0, duration), 'title': text(row.get('title'), f'{label}.title')}
+            if 'subline' in row:
+                item['subline'] = text(row['subline'], f'{label}.subline', True)
+            if 'dark' in row:
+                if not isinstance(row['dark'], bool):
+                    raise PrepareError(f'{label}.dark must be a boolean.')
+                item['dark'] = row['dark']
+            sections.append(item)
+        if sections[0]['at'] != 0 or any(a['at'] >= b['at'] for a, b in zip(sections, sections[1:])) or sections[-1]['at'] >= duration:
+            raise PrepareError('editorial.sections must start at 0 and be strictly ordered before the video ends.')
+        project['editorial'] = {'headSrc': asset(head_key, 'video'), 'sections': sections}
+        outro = editorial.get('outro')
+        if outro is not None:
+            if not isinstance(outro, dict):
+                raise PrepareError('editorial.outro must be an object.')
+            item = {'at': number(outro.get('at'), 'editorial.outro.at', 0, duration), 'title': text(outro.get('title'), 'editorial.outro.title')}
+            if item['at'] >= duration:
+                raise PrepareError('editorial.outro.at must be before the video ends.')
+            for key in ('eyebrow', 'subline'):
+                if key in outro:
+                    item[key] = text(outro[key], f'editorial.outro.{key}', True)
+            project['editorial']['outro'] = item
+    elif 'editorial' in config:
+        raise PrepareError('editorial is only supported by the editorial-split renderer.')
+
     def rows(key):
         value = config.get(key, [])
         if not isinstance(value, list) or any(not isinstance(x, dict) for x in value):
@@ -340,6 +402,8 @@ def prepare(video, captions, plan, out):
         raise PrepareError('closeup-mint uses one opening title and no numbered list; omit list and headlineChanges.')
     if style['renderer'] == 'news-banner' and (project['list'] or project['headlineChanges']):
         raise PrepareError('news-banner does not support list or headlineChanges; omit those fields.')
+    if style['renderer'] == 'editorial-split' and (project['list'] or project['headlineChanges'] or config.get('inserts') or config.get('emojis')):
+        raise PrepareError('editorial-split does not support list, headlineChanges, inserts, or emojis; omit those fields.')
     project['inserts'] = []
     for i, row in enumerate(rows('inserts')):
         label = f'inserts[{i}]'
@@ -402,11 +466,17 @@ def prepare(video, captions, plan, out):
 
     fonts = config.get('font')
     if fonts is None:
-        font_sources = {k: local_file(str(SKILL / 'assets/fonts' / f'{k}.ttf'), SKILL, f'default {k} font') for k in ('regular', 'bold')}
-    elif isinstance(fonts, dict) and set(fonts) == {'regular', 'bold'}:
-        font_sources = {k: local_file(fonts[k], plan.parent, f'font.{k}') for k in ('regular', 'bold')}
+        if style['renderer'] == 'editorial-split':
+            regular = local_file(str(SKILL / 'assets/fonts/editorial/regular.ttf'), SKILL, 'default editorial regular font')
+            font_sources = {'regular': regular, 'bold': regular, 'italic': local_file(str(SKILL / 'assets/fonts/editorial/italic.ttf'), SKILL, 'default editorial italic font')}
+        else:
+            font_sources = {k: local_file(str(SKILL / 'assets/fonts' / f'{k}.ttf'), SKILL, f'default {k} font') for k in ('regular', 'bold')}
+    elif isinstance(fonts, dict) and {'regular', 'bold'} <= set(fonts) <= {'regular', 'bold', 'italic'}:
+        if style['renderer'] == 'editorial-split' and 'italic' not in fonts:
+            raise PrepareError('editorial-split custom font requires regular, bold, and italic local font paths.')
+        font_sources = {k: local_file(v, plan.parent, f'font.{k}') for k, v in fonts.items()}
     else:
-        raise PrepareError('font must provide both regular and bold local font paths.')
+        raise PrepareError('font must provide regular and bold local font paths, and optionally italic.')
     content = []
 
     def collect(value):
@@ -421,6 +491,8 @@ def prepare(video, captions, plan, out):
                 collect(value)
 
     collect({key: project[key] for key in ('title', 'subline', 'cover', 'captions', 'list', 'headlineChanges', 'inserts')})
+    if 'editorial' in project:
+        collect(project['editorial'])
     if style['renderer'] == 'closeup-mint':
         content.extend(c['text'].upper() for c in project['captions'])
     if style['renderer'] == 'news-banner':

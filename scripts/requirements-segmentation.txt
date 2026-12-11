@@ -1,0 +1,5 @@
+# Install into a Python 3.10–3.12 environment on the task drive.
+# MediaPipe 0.10.21 supplies the local Selfie Segmentation model.
+mediapipe==0.10.21
+numpy>=1.23,<2
+opencv-contrib-python>=4.8,<4.12
