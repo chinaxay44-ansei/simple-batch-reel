@@ -16,7 +16,7 @@ description: 用已确认风格包装真人或数字人口播视频，支持批�
 
 ## 制作原则
 
-1. 下载、缓存、npm、渲染和临时文件优先放用户指定的D/E盘工作目录。Skill自带相对路径资源，不依赖原作者工程或另一份skill。
+1. 默认在原视频所在文件夹创建以视频名命名的独立项目，保留字幕、素材、源码、封面和成片；用户指定输出位置时按指定执行，不覆盖已有文件。批量时每条视频独立目录，最终列出成片和工程的完整路径。依赖复用和准备阶段临时目录见[共享依赖与目录](references/shared-workspace.md)。
 2. Groq Whisper Large V3优先，失败自动Deepgram nova-3；使用自带 `scripts/transcribe_video.py`，只上传提取的音轨。必须由当前AI通读、校正、按语义重分字幕后保存 `reviewed:true` 的字幕JSON。保留原始响应及时间，不能把原稿直接标为已校正；不下载本地识别/翻译模型。
 3. 简洁清单风字幕用短句、紧凑直角黑底、白字与黄色关键词；按语种和阅读速度分句。沿用真实时间，不均分伪造逐词高亮。小数点、缩写和校正后的词必须正确显示。
    近景薄荷字幕风使用较大短句与描边字幕，按真实词时间显示薄荷绿；无词级时间时保留整句，禁用逐词高亮。开场标题可用换行分成多行圆角白色贴纸，默认标题上边缘位于画面高度的 3/4（1920 高画布的 y=1440）。检查标题完整落在下述安全区且不挡眼睛；仅为满足安全区或避开眼睛而调整 `tokenOverrides.titleTop` 等参数，挡住额头本身不需要调整。字幕避免遮挡人物眼口。
@@ -34,22 +34,22 @@ description: 用已确认风格包装真人或数字人口播视频，支持批�
 
 ## 最短执行路径
 
-以下 `<skill>` 表示本目录实际路径，工作路径由本次任务提供。
+以下 `<skill>` 表示本目录实际路径，默认工程路径为原视频旁的 `<视频名>_包装`；显式 `--out` 可指定其他路径。
 
 ```text
-python <skill>/scripts/transcribe_video.py --video INPUT.mp4 --out NEW_WORK/asr
-python <skill>/scripts/prepare.py --video INPUT.mp4 --captions reviewed.json --plan plan.json --out NEW_PROJECT
+python <skill>/scripts/transcribe_video.py --video INPUT.mp4 --out <视频旁的准备目录>/asr
+python <skill>/scripts/prepare.py --video INPUT.mp4 --captions reviewed.json --plan plan.json
 ```
 
-识别后先由AI产出校正版 `reviewed.json` 和 `plan.json`，结构见 [工程数据](references/project-schema.md)。进入新工程运行 `npm ci`、`npm run check`，用 `node render.mjs stills --times 1,8,30` 看关键帧，必要时 `node render.mjs preview --start 0 --end 5` 看低清片段；检查后将工程 `status` 设为 `ready`，再 `node render.mjs video`。
+识别后先由AI产出校正版 `reviewed.json` 和 `plan.json`，结构见 [工程数据](references/project-schema.md)。按[共享依赖与目录](references/shared-workspace.md)链接兼容依赖（无兼容环境时在未链接工程安装），进入新工程运行 `npm run check`，用 `node render.mjs stills --times 1,8,30` 看关键帧，必要时 `node render.mjs preview --start 0 --end 5` 看低清片段；检查后将工程 `status` 设为 `ready`，再 `node render.mjs video`。
 
 多条视频分别准备校正字幕与内容计划，再集中执行：
 
 ```text
-python <skill>/scripts/batch.py --manifest batch.json --install --render --npm-cache E:/Caches/npm
+python <skill>/scripts/batch.py --manifest batch.json --shared-root <共享工程目录> --render
 ```
 
-每条任务独立工程和输出；失败写报告并保留已成功任务，不把失败任务当成功，也不为失败识别循环请求。已准备工程不自动覆盖。
+每条任务默认在原视频旁创建独立工程和输出，路径冲突会报错，用户可显式指定不同目录；失败写报告并保留已成功任务，不把失败任务当成功，也不为失败识别循环请求。已准备工程不自动覆盖。
 
 ## 封面
 

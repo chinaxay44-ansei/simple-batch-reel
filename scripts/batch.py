@@ -12,7 +12,7 @@ import subprocess
 import sys
 import time
 
-from prepare import PrepareError, prepare, read_json, write_json
+from prepare import PrepareError, default_project_path, prepare, read_json, write_json
 
 
 def relative_path(value, base, label):
@@ -57,13 +57,15 @@ def main(argv=None):
     parser.add_argument('--manifest', required=True, type=Path)
     parser.add_argument('--report', type=Path, help='New report path; default beside manifest with a timestamp')
     parser.add_argument('--render', action='store_true')
-    parser.add_argument('--install', action='store_true')
+    dependencies = parser.add_mutually_exclusive_group()
+    dependencies.add_argument('--install', action='store_true')
+    dependencies.add_argument('--shared-root', type=Path, help='Link only an exactly compatible shared dependency profile')
     parser.add_argument('--npm-cache', type=Path)
     parser.add_argument('--asr-only', action='store_true', help='Jobs use id/video/asrOut[/language]; output remains raw and must be AI-reviewed')
     parser.add_argument('--timeout', type=int, default=3600, help='Maximum seconds per npm/render/ASR command')
     args = parser.parse_args(argv)
-    if args.asr_only and (args.render or args.install):
-        raise PrepareError('--asr-only cannot be combined with --render or --install.')
+    if args.asr_only and (args.render or args.install or args.shared_root):
+        raise PrepareError('--asr-only cannot be combined with --render, --install or --shared-root.')
     if args.timeout <= 0:
         raise PrepareError('--timeout must be positive.')
     manifest = args.manifest.expanduser().resolve()
@@ -84,7 +86,11 @@ def main(argv=None):
             raise PrepareError(f'Job {i} needs a unique nonempty id.')
         seen_ids.add(job_id)
         key = 'asrOut' if args.asr_only else 'out'
-        out = relative_path(job.get(key), manifest.parent, f'Job {job_id}.{key}')
+        if not args.asr_only and 'out' not in job:
+            video = relative_path(job.get('video'), manifest.parent, f'Job {job_id}.video')
+            out = default_project_path(video)
+        else:
+            out = relative_path(job.get(key), manifest.parent, f'Job {job_id}.{key}')
         identity = os.path.normcase(str(out))
         if identity in seen_outs:
             raise PrepareError(f'Two jobs target the same output: {out}')
@@ -122,7 +128,8 @@ def main(argv=None):
             else:
                 captions = relative_path(job.get('captions'), manifest.parent, job['id'] + '.captions')
                 plan = relative_path(job.get('plan'), manifest.parent, job['id'] + '.plan')
-                out = relative_path(job['out'], manifest.parent, job['id'] + '.out')
+                out = (relative_path(job['out'], manifest.parent, job['id'] + '.out')
+                       if 'out' in job else default_project_path(video))
                 record['out'] = str(out)
                 prepared = prepare(video, captions, plan, out)
                 record.update(status='prepared', durationSeconds=prepared['durationSeconds'], captionCount=prepared['captionCount'], warnings=prepared['warnings'])
@@ -137,13 +144,17 @@ def main(argv=None):
                     record['phase'] = 'install'
                     command = npm_command() + (['ci'] if (out / 'package-lock.json').is_file() else ['install']) + ['--no-audit', '--no-fund']
                     run_logged(command, out, out / 'logs/install.log', env, args.timeout)
+                elif args.shared_root:
+                    record['phase'] = 'link_shared'
+                    helper = Path(__file__).with_name('link_shared_deps.py')
+                    run_logged([sys.executable, str(helper), '--project', str(out), '--shared-root', str(args.shared_root.expanduser().resolve())], out, out / 'logs/link_shared.log', env, args.timeout)
                 if args.render:
                     record['phase'] = 'render'
                     node = shutil.which('node')
                     if not node:
                         raise PrepareError('Node.js is required for --render.')
                     if not (out / 'node_modules/@remotion/renderer/package.json').is_file():
-                        raise PrepareError('Local Remotion dependencies are missing; use --install with --render or run npm ci in the prepared project.')
+                        raise PrepareError('Remotion dependencies are missing; use --shared-root or --install with --render.')
                     run_logged([node, str(out / 'render.mjs'), 'video'], out, out / 'logs/render.log', env, args.timeout)
                     record['status'] = 'rendered'
                 record['phase'] = 'complete'

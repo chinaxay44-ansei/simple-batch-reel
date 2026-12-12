@@ -221,11 +221,16 @@ def validate_font(path, characters):
         raise PrepareError(f'Font {path.name} lacks required characters: {sample}. Supply matching local regular/bold fonts through plan.font; do not substitute broken glyphs.')
 
 
-def prepare(video, captions, plan, out):
+def default_project_path(video):
+    video = Path(video).expanduser().resolve()
+    return video.parent / f'{video.stem}_包装'
+
+
+def prepare(video, captions, plan, out=None):
     video = Path(video).expanduser().resolve()
     captions = Path(captions).expanduser().resolve()
     plan = Path(plan).expanduser().resolve()
-    out = Path(out).expanduser().resolve()
+    out = Path(out).expanduser().resolve() if out is not None else default_project_path(video)
     if out.exists():
         raise PrepareError(f'Output already exists: {out}. Choose a new project directory; existing work is never overwritten.')
     video = local_file(str(video), Path.cwd(), 'video')
@@ -543,7 +548,7 @@ def main(argv=None):
     parser.add_argument('--video', required=True, type=Path)
     parser.add_argument('--captions', required=True, type=Path)
     parser.add_argument('--plan', required=True, type=Path)
-    parser.add_argument('--out', required=True, type=Path)
+    parser.add_argument('--out', type=Path, help='Project directory (default: beside the video, named <video>_包装)')
     args = parser.parse_args(argv)
     print(json.dumps(prepare(args.video, args.captions, args.plan, args.out), ensure_ascii=False, indent=2))
     return 0

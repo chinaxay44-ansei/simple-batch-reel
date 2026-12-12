@@ -21,14 +21,14 @@ python -m pip install -r scripts/requirements.txt
 python scripts/doctor.py --workdir /path/to/reel-work
 ```
 
-识别与素材服务按需读取环境变量：`GROQ_API_KEY`、`DEEPGRAM_API_KEY`、`PIXABAY_API_KEY`；非 GPT 模型使用 RunningHub 图片备用时设置 `RUNNINGHUB_API_KEY`。下载、缓存和任务工程优先放空间充裕的 D/E 盘。
+识别与素材服务按需读取环境变量：`GROQ_API_KEY`、`DEEPGRAM_API_KEY`、`PIXABAY_API_KEY`；非 GPT 模型使用 RunningHub 图片备用时设置 `RUNNINGHUB_API_KEY`。任务工程和视频相关下载、缓存默认放在原视频所在文件夹的独立项目目录；用户指定位置优先。共享依赖见 `references/shared-workspace.md`。
 
 AI 先识别并校正字幕、编写每条视频的素材和时间线计划，然后运行：
 
 ```sh
-python scripts/prepare.py --video input.mp4 --captions reviewed.json --plan plan.json --out new-project
-cd new-project
-npm ci
+python scripts/prepare.py --video input.mp4 --captions reviewed.json --plan plan.json
+# 按 references/shared-workspace.md 为生成的 input_包装 工程链接兼容共享依赖。
+cd input_包装
 npm run check
 node render.mjs preview --start 0 --end 5
 ```

@@ -200,6 +200,39 @@ class WorkflowTests(unittest.TestCase):
         self.assertEqual(subprocess.run(command, capture_output=True).returncode, 1)
         self.assertEqual(read_json(report), data)
 
+    def test_prepare_defaults_to_video_directory_and_never_overwrites(self):
+        video = self.case / 'my clip.mp4'
+        shutil.copy2(self.video, video)
+        expected = self.case / 'my clip_包装'
+        result = prepare(video, self.caps_path, self.plan_path)
+        self.assertEqual(Path(result['project']), expected)
+        before = (expected / 'project.json').read_bytes()
+        with self.assertRaisesRegex(PrepareError, 'already exists'):
+            prepare(video, self.caps_path, self.plan_path)
+        self.assertEqual((expected / 'project.json').read_bytes(), before)
+
+    def test_batch_defaults_next_to_video_and_links_compatible_profile(self):
+        video = self.case / 'batch clip.mp4'
+        shutil.copy2(self.video, video)
+        profile = self.case / 'shared' / 'profiles' / 'compatible'
+        profile.mkdir(parents=True)
+        for name in ('package.json', 'package-lock.json'):
+            shutil.copy2(SKILL / 'template' / name, profile / name)
+        bindir = profile / 'node_modules' / '.bin'
+        bindir.mkdir(parents=True)
+        (bindir / ('remotion.cmd' if os.name == 'nt' else 'remotion')).write_text('stub', encoding='utf-8')
+        manifest = self.case / 'jobs.json'
+        manifest.write_text(json.dumps({'jobs': [{'id': 'one', 'video': video.name, 'captions': 'reviewed.json', 'plan': 'plan.json'}]}), encoding='utf-8')
+        report = self.case / 'report.json'
+        cmd = [sys.executable, str(SKILL / 'scripts/batch.py'), '--manifest', str(manifest), '--report', str(report), '--shared-root', str(self.case / 'shared')]
+        result = subprocess.run(cmd, capture_output=True, text=True, encoding='utf-8', errors='replace')
+        self.assertEqual(result.returncode, 0, result.stderr)
+        out = self.case / 'batch clip_包装'
+        self.assertEqual(read_json(report)['results'][0]['out'], str(out))
+        self.assertTrue((out / 'node_modules' / '.bin' / ('remotion.cmd' if os.name == 'nt' else 'remotion')).is_file())
+        self.assertTrue((out / 'project.json').is_file())
+        self.assertNotEqual(subprocess.run(cmd + ['--install'], capture_output=True).returncode, 0)
+
 
 if __name__ == '__main__':
     unittest.main()

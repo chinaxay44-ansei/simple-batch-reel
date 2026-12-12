@@ -4,7 +4,7 @@
 
 ## 人物透明前景
 
-使用 Python 3.10–3.12，安装 [requirements-segmentation.txt](../scripts/requirements-segmentation.txt)，需要 FFmpeg/ffprobe。依赖和缓存可放 D/E 盘。脚本使用 MediaPipe 内置人像分割模型，生成与原片同分辨率、同帧率、同起点的无声 VP9 透明视频：
+使用 Python 3.10–3.12，安装 [requirements-segmentation.txt](../scripts/requirements-segmentation.txt)，需要 FFmpeg/ffprobe。任务相关输出和缓存默认放原视频旁的独立项目目录，用户指定位置优先。脚本使用 MediaPipe 内置人像分割模型，生成与原片同分辨率、同帧率、同起点的无声 VP9 透明视频：
 
 ```text
 python <skill>/scripts/segment_speaker.py --video INPUT.mp4 --out WORK/head-alpha.webm
