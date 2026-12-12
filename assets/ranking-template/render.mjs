@@ -12,7 +12,7 @@ if(typeof title!=='string'||!title.trim()||!Number.isFinite(sec)||sec<0||sec>con
 const name=process.argv[2]??'ranking';
 if(!/^[^<>:"/\\|?*\x00-\x1f]+$/u.test(name)||/[. ]$/.test(name)||/^(CON|PRN|AUX|NUL|COM[1-9]|LPT[1-9])(?:\.|$)/i.test(name))throw Error('Use a portable output filename stem.');
 mkdirSync('out',{recursive:true});
-const video=`out/${name}.mp4`, cover=`out/${name}-cover.jpg`;
+const video=`out/${name}.mp4`, cover=`out/${name}_封面.jpg`;
 if(existsSync(video)||existsSync(cover))throw Error('Output already exists; choose a new filename stem.');
 const cli=path.join(root,'node_modules','@remotion','cli','remotion-cli.js');
 const run=(args)=>{const browser=process.env.REEL_BROWSER_EXECUTABLE;const r=spawnSync(process.execPath,[cli,...args,...(browser?['--browser-executable',browser]:[])],{stdio:'inherit',env:process.env});if(r.error)throw r.error;if(r.status!==0)throw Error(`Remotion exited with status ${r.status}`);};

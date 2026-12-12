@@ -61,6 +61,7 @@ class WorkflowTests(unittest.TestCase):
         self.assertEqual(result['status'], 'prepared')
         project = read_json(self.out / 'project.json')
         self.assertEqual(project['durationSeconds'], 1.0)
+        self.assertEqual(project['outputName'], 'test-reel')
         self.assertNotIn('words', project['captions'][0])
         self.assertEqual(project['inserts'][0]['src'], 'assets/media/transparent.png')
         for relative in [project['speaker']['src'], *project['font'].values(), project['inserts'][0]['src']]:
@@ -230,10 +231,17 @@ class WorkflowTests(unittest.TestCase):
         expected = self.case / 'my clip_包装'
         result = prepare(video, self.caps_path, self.plan_path)
         self.assertEqual(Path(result['project']), expected)
+        self.assertEqual(read_json(expected / 'project.json')['outputName'], 'test-reel')
         before = (expected / 'project.json').read_bytes()
         with self.assertRaisesRegex(PrepareError, 'already exists'):
             prepare(video, self.caps_path, self.plan_path)
         self.assertEqual((expected / 'project.json').read_bytes(), before)
+
+    def test_default_output_name_is_video_name_plus_suffix(self):
+        self.plan.pop('outputName')
+        self.write()
+        self.run_prepare()
+        self.assertEqual(read_json(self.out / 'project.json')['outputName'], 'speaker source_包装后')
 
     def test_batch_defaults_next_to_video_and_links_compatible_profile(self):
         video = self.case / 'batch clip.mp4'

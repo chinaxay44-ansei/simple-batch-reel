@@ -38,4 +38,5 @@ description: 用已确认的风格快速、批量包装真人或数字人口播�
 - **素材来源**：Pixabay / Mixkit（图片、视频、音乐、音效），Noto Emoji，AI 生图。
 - **安全区**：人脸、标题、字幕、关键素材放在 x=100–930、y=270–1650 内（1080×1920）。
 - **API Key**：先读环境变量 `GROQ_API_KEY`、`DEEPGRAM_API_KEY`、`PIXABAY_API_KEY`、`RUNNINGHUB_API_KEY`；没有就请用户在对话里提供，只对当次命令设置，不写进文件。
+- **命名**：成片 `<原视频名>_包装后.mp4`，封面 `<原视频名>_包装后_封面.jpg`，不加风格名。`plan.json` 里不写 `outputName` 就会自动这样命名。
 - **交付**：MP4、封面、校正字幕和可编辑工程，列出完整路径。

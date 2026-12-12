@@ -22,7 +22,7 @@
 
 ```json
 {
-  "style":"clean-list","status":"draft","outputName":"clip-01","language":"en","direction":"ltr","fps":25,
+  "style":"clean-list","status":"draft","language":"en","direction":"ltr","fps":25,
   "title":"A short headline","subline":"(one small subtitle)",
   "cover":{"timeSeconds":12,"title":"A bold cover headline"},
   "speaker":{"scale":1.1,"x":0,"y":-60,"camera":{"punch":"auto","punchScale":1.08}},
@@ -50,6 +50,7 @@
 | `list` | 编号清单，`at` 是出现时间；可以为空 |
 | `headlineChanges` | `[{at,title,subline?}]`，在 CTA 等位置更换标题 |
 | `cover` | 可选，封面取帧时间和封面标题，默认取视频中段和 `title` |
+| `outputName` | 一般省略，默认是 `<原视频名>_包装后` |
 | `font` | `{regular, bold, italic?}` 本地字体，要能覆盖全部可见文字 |
 | `tokenOverrides` | 只能改所选预设里已有的键，用于单条微调 |
 

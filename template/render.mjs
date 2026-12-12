@@ -37,7 +37,7 @@ if(mode==='stills'){
   }
   const name=option('--output',`${p.outputName}${preview?'-preview':''}.mp4`);
   if(path.basename(name)!==name||!name.endsWith('.mp4'))throw new Error('--output must be a plain .mp4 filename, inside out/');
-  const output=uniqueOutput(name);const cover=preview?null:output.replace(/\.mp4$/,'-cover.jpg');
+  const output=uniqueOutput(name);const cover=preview?null:output.replace(/\.mp4$/,'_封面.jpg');
   if(cover&&existsSync(cover))throw new Error(`Cover exists; choose a new --output: ${cover}`);
   const partial=output.replace(/\.mp4$/,'.partial.mp4');
   if(existsSync(partial))throw new Error(`Partial render exists: ${partial}; inspect or remove it before retrying.`);

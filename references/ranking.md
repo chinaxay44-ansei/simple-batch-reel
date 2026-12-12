@@ -15,4 +15,4 @@
    - `python <skill>/scripts/ranking/validate_config.py PROJECT/public/config.json --final` 可以快速查出配置错误。
 5. **导出**：
    - 按[共享依赖](shared-workspace.md)链接依赖，用 `npm run studio` 预览。
-   - `node render.mjs OUTPUT_STEM` 导出 `out/OUTPUT_STEM.mp4` 和 `-cover.jpg`；封面可以用 `cover:{"timeSeconds":5,"title":"简短标题"}` 指定。
+   - `node render.mjs <原视频名>_包装后` 导出 `out/<原视频名>_包装后.mp4` 和 `_封面.jpg`；封面可以用 `cover:{"timeSeconds":5,"title":"简短标题"}` 指定。

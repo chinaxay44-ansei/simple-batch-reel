@@ -248,7 +248,7 @@ def prepare(video, captions, plan, out=None):
     if int(fps) != fps:
         raise PrepareError('fps must be an integer, for example 25 or 30.')
     fps = int(fps)
-    output_name = config.get('outputName', video.stem)
+    output_name = config.get('outputName', f'{video.stem}_包装后')
     if not isinstance(output_name, str) or not output_name.strip() or len(output_name) > 120 or re.search(r'[<>:"/\\|?*\x00-\x1f]', output_name) or output_name.endswith(('.', ' ')) or output_name in {'.', '..'} or re.match(r'^(CON|PRN|AUX|NUL|COM[1-9]|LPT[1-9])(?:\.|$)', output_name, re.I):
         raise PrepareError('outputName must be a portable filename stem without path separators or reserved filename characters.')
     style, style_path = load_style(config.get('style', 'clean-list'), config.get('tokenOverrides', {}))

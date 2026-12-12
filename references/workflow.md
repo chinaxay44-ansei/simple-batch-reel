@@ -32,7 +32,7 @@ Python 3.10+、Node 22.13+、npm、FFmpeg/ffprobe。`python -m pip install -r <s
    ```
 
    看安全区、字幕最长的一句、素材进出、清单揭示和结尾。需要时调整 `speaker.scale/x/y` 或 `tokenOverrides`。
-7. 把 `project.json` 的 `status` 改成 `ready`，然后运行 `node render.mjs video`，导出 MP4 和 `-cover.jpg`。封面帧和标题由 `cover` 字段控制。
+7. 把 `project.json` 的 `status` 改成 `ready`，然后运行 `node render.mjs video`，导出 `<原视频名>_包装后.mp4` 和 `<原视频名>_包装后_封面.jpg`。封面帧和标题由 `cover` 字段控制。
 
 ## 一批视频
 

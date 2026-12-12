@@ -12,4 +12,4 @@
    - 动画时长，单位秒：`popInSeconds`、`holdSeconds`、`flySeconds`。
 
    红黑榜内容较满时，可以从 `boardTop=0.66, boardBottom=0.90, captionTop=0.91, captionHeight=0.07` 开始调。
-7. `npm run studio` 预览，`node render.mjs OUTPUT_STEM` 导出 MP4 和封面。用 `cover:{"timeSeconds":5,"title":"标题"}` 指定封面。
+7. `npm run studio` 预览，`node render.mjs <原视频名>_包装后` 导出 MP4 和封面（`_封面.jpg`）。用 `cover:{"timeSeconds":5,"title":"标题"}` 指定封面。

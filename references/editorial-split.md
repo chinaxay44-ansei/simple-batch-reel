@@ -18,7 +18,7 @@ python <skill>/scripts/segment_speaker.py --video INPUT.mp4 --out WORK/head-alph
 
 ```json
 {
-  "style":"editorial-split","status":"draft","outputName":"clip","title":"A short headline","language":"en","fps":25,
+  "style":"editorial-split","status":"draft","title":"A short headline","language":"en","fps":25,
   "assets":{"head":"head-alpha.webm","bed":"media/music.mp3"},
   "music":{"src":"bed"},
   "editorial":{
