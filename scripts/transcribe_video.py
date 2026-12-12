@@ -121,10 +121,13 @@ def main():
             (out/'raw-response.json').write_text(json.dumps(data,ensure_ascii=False,indent=2),encoding='utf-8')
             (out/'raw-transcript.txt').write_text(transcript.strip()+'\n',encoding='utf-8')
             (out/'raw-subtitles.srt').write_text(srt,encoding='utf-8-sig')
+            speech=[{'text':w['word'],'startMs':round(w['start']*1000),'endMs':round(w['end']*1000)} for w in words]
+            (out/'speech-timing.json').write_text(json.dumps(speech,ensure_ascii=False,indent=1),encoding='utf-8')
             record={'provider':provider,'model':'whisper-large-v3' if provider=='groq' else 'nova-3',
                     'requestedLanguage':args.language,'detectedLanguage':detected,'durationSeconds':duration,
                     'wordCount':len(words),'status':'raw_requires_ai_review','failures':failures,
-                    'timingNote':'Provider word timings grouped to cues; final end clipped to media duration; inspect alignment.'}
+                    'timingNote':'Provider word timings grouped to cues; final end clipped to media duration; inspect alignment.',
+                    'speechTiming':'speech-timing.json: raw ASR word timings; pass to the prepare script with --speech for word-by-word captions.'}
             (out/'result.json').write_text(json.dumps(record,ensure_ascii=False,indent=2),encoding='utf-8')
             print(json.dumps(record,ensure_ascii=False)); return 0
         except (RuntimeError,KeyError,IndexError,TypeError,ValueError) as e:

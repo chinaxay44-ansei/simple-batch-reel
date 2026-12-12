@@ -2,6 +2,7 @@ import React from 'react';
 import {AbsoluteFill,Audio,OffthreadVideo,Sequence,staticFile,useCurrentFrame,useVideoConfig} from 'remotion';
 import {InsertLayer,EmojiLayer} from './CleanList';
 import type {Project} from './types';
+import {MusicBed,Speaker} from './fx/layers';
 
 export const CloseupMint:React.FC<{p:Project}>=({p})=>{
   const frame=useCurrentFrame();const {fps}=useVideoConfig();const sec=frame/fps;
@@ -9,7 +10,7 @@ export const CloseupMint:React.FC<{p:Project}>=({p})=>{
   const heading=p.headlineChanges.filter(h=>sec>=h.at).at(-1)??p;
   const titleLines=heading.title.split('\n').filter(Boolean);
   return <AbsoluteFill lang={p.language} style={{background:t.background,fontFamily:'SimpleReel,sans-serif',overflow:'hidden'}}>
-    <OffthreadVideo src={staticFile(p.speaker.src)} style={{width:'100%',height:'100%',objectFit:'cover',transform:`translate(${p.speaker.x}px,${p.speaker.y}px) scale(${p.speaker.scale})`,transformOrigin:'center center'}}/>
+    <Speaker p={p}/>
     {sec>=(t.titleDelay??0.5)&&sec<(t.titleDelay??0.5)+(t.titleDuration??5.1)&&<div dir={p.direction} style={{position:'absolute',top:t.titleTop,left:40,right:40,textAlign:'center',fontSize:t.titleSize,lineHeight:1.24,fontWeight:700,color:t.text,zIndex:25}}>
       {titleLines.map((line,i)=><div key={i}><span style={{background:'#fff',borderRadius:16,padding:'4px 14px',boxShadow:'0 2px 4px #0003',boxDecorationBreak:'clone'}}>{line}</span></div>)}
       {heading.subline&&<div><span style={{background:'#fff',borderRadius:16,padding:'4px 14px',fontSize:t.sublineSize,boxDecorationBreak:'clone'}}>{heading.subline}</span></div>}
@@ -20,5 +21,6 @@ export const CloseupMint:React.FC<{p:Project}>=({p})=>{
       {cap.words?.length?cap.words.map((w,i)=><React.Fragment key={i}><span style={{color:sec>=w.start&&sec<w.end?t.captionAccent:t.captionText}}>{w.text.toLocaleUpperCase()}</span>{i<cap.words!.length-1?' ':''}</React.Fragment>):cap.text.toLocaleUpperCase()}
     </div>}
     {p.sounds.map((s,i)=><Sequence key={i} from={Math.round(s.start*fps)}><Audio src={staticFile(s.src)} volume={s.volume??.14}/></Sequence>)}
+    <MusicBed p={p}/>
   </AbsoluteFill>;
 };

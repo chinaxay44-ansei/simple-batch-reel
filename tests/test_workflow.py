@@ -98,6 +98,30 @@ class WorkflowTests(unittest.TestCase):
             self.run_prepare()
         self.assertFalse(self.out.exists())
 
+    def test_music_camera_and_image_motion_are_carried_into_project(self):
+        self.plan['assets']['photo'] = '../opaque.png'
+        self.plan['inserts'] = [{'kind': 'image', 'src': 'photo', 'start': .1, 'end': .9, 'motion': 'static'}]
+        self.plan['music'] = {'src': 'clip', 'volume': .2, 'duck': .3, 'loop': False}
+        self.plan['speaker'] = {'camera': {'punch': 'auto', 'punchScale': 1.1, 'grade': 'warm'}}
+        self.write()
+        self.run_prepare()
+        project = read_json(self.out / 'project.json')
+        self.assertEqual(project['music'], {'src': 'assets/media/clip.mp4', 'volume': .2, 'duck': .3, 'loop': False})
+        self.assertEqual(project['speaker']['camera'], {'punch': 'auto', 'punchScale': 1.1, 'grade': 'warm'})
+        self.assertEqual(project['inserts'][0]['motion'], 'static')
+        self.assertTrue((self.out / 'src/fx/reelfx.tsx').is_file())
+
+    def test_invalid_music_and_camera_are_rejected(self):
+        self.plan['music'] = {'src': 'clip', 'volume': .9}
+        self.write()
+        with self.assertRaisesRegex(PrepareError, 'music.volume'):
+            self.run_prepare()
+        self.plan['music'] = {'src': 'clip'}
+        self.plan['speaker'] = {'camera': {'punchScale': 1.6}}
+        self.write()
+        with self.assertRaisesRegex(PrepareError, 'punchScale'):
+            self.run_prepare()
+
     def test_unknown_token_and_caption_overrun_are_rejected(self):
         self.plan['tokenOverrides'] = {'captionSizTypo': 50}
         self.write()
@@ -232,6 +256,20 @@ class WorkflowTests(unittest.TestCase):
         self.assertTrue((out / 'node_modules' / '.bin' / ('remotion.cmd' if os.name == 'nt' else 'remotion')).is_file())
         self.assertTrue((out / 'project.json').is_file())
         self.assertNotEqual(subprocess.run(cmd + ['--install'], capture_output=True).returncode, 0)
+
+
+class SharedCodeTests(unittest.TestCase):
+    def test_shared_files_match_talking_head_reel_when_installed(self):
+        candidates = [Path(os.path.abspath(__file__)).parents[2] / 'talking-head-reel', SKILL.parent / 'talking-head-reel', Path.home() / '.codex/skills/talking-head-reel']
+        other = next((c for c in candidates if c.is_dir()), None)
+        if other is None:
+            self.skipTest('talking-head-reel not installed next to this skill')
+        pairs = [('template/src/fx/reelfx.tsx', 'assets/starter/src/fx/reelfx.tsx')] + [
+            (f'scripts/{n}', f'scripts/{n}') for n in ('transcribe_video.py', 'media_assets.py', 'runninghub_image.py', 'link_shared_deps.py')]
+        for mine, theirs in pairs:
+            a = (SKILL / mine).read_bytes().replace(b'\r\n', b'\n')
+            b = (other / theirs).read_bytes().replace(b'\r\n', b'\n')
+            self.assertEqual(a, b, f'{mine} differs from talking-head-reel/{theirs}; copy the newer one over')
 
 
 if __name__ == '__main__':

@@ -1,6 +1,7 @@
 import React from 'react';
 import {AbsoluteFill,Audio,OffthreadVideo,Sequence,staticFile,useCurrentFrame,useVideoConfig} from 'remotion';
 import type {Project} from './types';
+import {MusicBed} from './fx/layers';
 
 export const editorialColors=(p:Project,sec:number)=>{
   const sections=p.editorial!.sections;
@@ -42,5 +43,6 @@ export const EditorialSplit:React.FC<{p:Project}>=({p})=>{
       </div>
     </>}
     {p.sounds.map((s,i)=><Sequence key={i} from={Math.round(s.start*fps)}><Audio src={staticFile(s.src)} volume={s.volume??.14}/></Sequence>)}
+    <MusicBed p={p}/>
   </AbsoluteFill>;
 };

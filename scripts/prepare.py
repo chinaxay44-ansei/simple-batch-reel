@@ -424,6 +424,10 @@ def prepare(video, captions, plan, out=None):
             if row['fit'] not in {'contain', 'cover'}:
                 raise PrepareError(f'{label}.fit must be contain or cover.')
             item['fit'] = row['fit']
+        if 'motion' in row:
+            if row['motion'] not in {'kenburns', 'static'} or kind != 'image':
+                raise PrepareError(f'{label}.motion must be kenburns or static, and only applies to image inserts.')
+            item['motion'] = row['motion']
         if kind in {'image', 'video', 'sticker'}:
             item['src'] = asset(row.get('src'), kind, item)
         elif kind == 'tiles':
@@ -468,6 +472,38 @@ def prepare(video, captions, plan, out=None):
     for i, row in enumerate(rows('sounds')):
         label = f'sounds[{i}]'
         project['sounds'].append({'src': asset(row.get('src'), 'sound'), 'start': number(row.get('start'), label + '.start', 0, duration), 'volume': number(row.get('volume', .14), label + '.volume', 0, 1)})
+    music = config.get('music')
+    if music is not None:
+        if not isinstance(music, dict):
+            raise PrepareError('music must be an object: {"src": asset key, "volume", "duck", ...}.')
+        item = {'src': asset(music.get('src'), 'sound')}
+        for key, lo, hi in (('volume', 0, .6), ('duck', 0, .7), ('fadeIn', 0, 10), ('fadeOut', 0, 10), ('trimBefore', 0, None)):
+            if key in music:
+                item[key] = number(music[key], f'music.{key}', lo, hi)
+        if 'loop' in music:
+            if not isinstance(music['loop'], bool):
+                raise PrepareError('music.loop must be true or false.')
+            item['loop'] = music['loop']
+        project['music'] = item
+    camera = speaker.get('camera')
+    if camera is not None:
+        if style['renderer'] == 'editorial-split':
+            raise PrepareError('speaker.camera is not supported by editorial-split (its two video layers must stay aligned).')
+        if not isinstance(camera, dict):
+            raise PrepareError('speaker.camera must be an object.')
+        cam = {}
+        if 'punch' in camera:
+            if camera['punch'] not in {'auto', 'off'}:
+                raise PrepareError('speaker.camera.punch must be auto or off.')
+            cam['punch'] = camera['punch']
+        for key, lo, hi in (('punchScale', 1, 1.25), ('drift', 0, .1), ('minHold', 1, 30), ('vignette', 0, 1)):
+            if key in camera:
+                cam[key] = number(camera[key], f'speaker.camera.{key}', lo, hi)
+        if 'grade' in camera:
+            if camera['grade'] not in {'none', 'clean', 'warm', 'cinematic'}:
+                raise PrepareError('speaker.camera.grade must be none, clean, warm, or cinematic.')
+            cam['grade'] = camera['grade']
+        project['speaker']['camera'] = cam
 
     fonts = config.get('font')
     if fonts is None:

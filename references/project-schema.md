@@ -1,70 +1,74 @@
 # 工程数据
 
-所有时间用视频起点为0的**秒**。plan、字幕与素材属于每条任务；template不写业务文案。
+时间一律用秒，从视频起点 0 开始算。
 
-可复制 [plan-example.json](plan-example.json) 再替换任务文案、时间和资产路径；这是字段示例，不是自动适配任意片长的默认分镜。
-
-## 校正字幕
+## reviewed.json（校正字幕）
 
 ```json
 {
-  "reviewed":true,
-  "language":"en",
-  "captions":[{"text":"Spread your risk","start":1.2,"end":2.4,"words":[
-    {"text":"Spread","start":1.2,"end":1.5},
-    {"text":"your","start":1.5,"end":1.8},
-    {"text":"risk","start":1.8,"end":2.4}
+  "reviewed": true, "language": "en",
+  "captions": [{"text":"Spread your risk","start":1.2,"end":2.4,"words":[
+    {"text":"Spread","start":1.2,"end":1.5},{"text":"your","start":1.5,"end":1.8},{"text":"risk","start":1.8,"end":2.4}
   ]}]
 }
 ```
 
-示例内容和时间必须换成本次实际内容。cue非空、正序、不交叠，`0<=start<end<=片长`，文字无乱码。words可省略；提供时用空白连接须等于校正后的cue.text，不能让原始words覆盖新text。句内轻微ASR起点回退可保留，不均分时间伪造逐词识别。无words时显示完整短句及静态关键词。CJK按语义分句，必要时显式换行。
+- cue 按时间排序，不能重叠。
+- `words` 可省略；如果提供，用空格连起来必须等于 `text`。
+- 没有 `words` 时显示整句，关键词用静态颜色标出。
+- 中文按语义分句，需要时用 `\n` 换行。
 
-## plan
+## plan.json
 
 ```json
 {
-  "style":"clean-list","status":"draft","outputName":"clip-01",
-  "language":"en","direction":"ltr","fps":25,
+  "style":"clean-list","status":"draft","outputName":"clip-01","language":"en","direction":"ltr","fps":25,
   "title":"A short headline","subline":"(one small subtitle)",
   "cover":{"timeSeconds":12,"title":"A bold cover headline"},
-  "speaker":{"scale":1.1,"x":0,"y":-60},
+  "speaker":{"scale":1.1,"x":0,"y":-60,"camera":{"punch":"auto","punchScale":1.08}},
   "keywords":["risk","0.5"],
   "list":[{"at":1.2,"text":"FIRST POINT"},{"at":4.6,"text":"NEXT POINT"}],
-  "assets":{"photo":"media/photo.jpg","clip":"media/clip.mp4","sticker":"media/transparent.png","emoji":"media/idea.gif","pop":"media/pop.wav"},
+  "assets":{"photo":"media/photo.jpg","clip":"media/clip.mp4","sticker":"media/transparent.png","emoji":"media/idea.gif","pop":"media/pop.wav","bed":"media/music.mp3"},
   "inserts":[
     {"start":1.2,"end":3.4,"kind":"image","src":"photo"},
     {"start":4.6,"end":6.5,"kind":"video","src":"clip","trim":1},
     {"start":7,"end":9,"kind":"sticker","src":"sticker"}
   ],
   "emojis":[{"src":"emoji","start":3.4,"end":4.6,"x":810,"y":1300,"size":120}],
-  "sounds":[{"src":"pop","start":1.2,"volume":0.14}]
+  "sounds":[{"src":"pop","start":1.2,"volume":0.14}],
+  "music":{"src":"bed","volume":0.18,"duck":0.35}
 }
 ```
 
-按片长删除不适用的示例。title/subline短，正文来自实际口播；list可为空，不强制四项。`headlineChanges:[{at,title,subline?}]` 在CTA等位置改标题。fps选适合源视频的值。x/y是1080×1920画布像素平移，scale是人物缩放，先看关键帧再调整。
+| 字段 | 说明 |
+|---|---|
+| `assets` | 素材 key → 本地文件路径（相对 plan）。prepare 会把它们复制进工程 |
+| `speaker` | `scale` 是人物缩放，`x/y` 是在 1080×1920 画布上的平移像素 |
+| `speaker.camera` | 可选推镜：`punch` 取 `auto` 或 `off`；`punchScale` 1–1.25（默认 1.12）；`drift` 0–0.1；`minHold` 是最短镜头秒数（默认 2.4）；`grade` 取 `none` / `clean` / `warm` / `cinematic`；`vignette` 0–1。editorial-split 不支持 |
+| `music` | 可选背景音乐：`src` 填素材 key，`volume` ≤0.6（默认 0.22），`duck` ≤0.7（默认 0.32），另有 `fadeIn`、`fadeOut`、`trimBefore`、`loop`。按字幕时间自动避让人声 |
+| `keywords` | 字幕里要变色的关键词 |
+| `list` | 编号清单，`at` 是出现时间；可以为空 |
+| `headlineChanges` | `[{at,title,subline?}]`，在 CTA 等位置更换标题 |
+| `cover` | 可选，封面取帧时间和封面标题，默认取视频中段和 `title` |
+| `font` | `{regular, bold, italic?}` 本地字体，要能覆盖全部可见文字 |
+| `tokenOverrides` | 只能改所选预设里已有的键，用于单条微调 |
 
-`cover`可选；省略时使用口播标题，并从视频中段取帧。正式渲染MP4后自动生成同名 `-cover.jpg`，按当前风格叠加大标题。指定 `timeSeconds` 可选取避开动作、字幕或人物的画面，`title` 可用更短、更适合封面的标题。封面帧必须落在视频时长内。
-
-`closeup-mint` 默认不使用图片，省略 `inserts` 和 `emojis`；用户特别要求时可按需配置。用 `title` 中的 `\n` 分行显示开场白底标题，`tokenOverrides.titleDelay` 和 `titleDuration` 控制出现时刻与持续秒数；省略 `list` 和 `headlineChanges`。`titleTop` 为画布像素，默认 1440，即 1920 高画布的 3/4 处，代表标题上边缘。检查标题出现期间是否挡住人物眼睛，且标题及副标题完整位于总技能的 Instagram 安全区内；若不满足则调整位置、换行或文案，挡住额头本身无需调整。字幕居中并按真实词级时间变色，没有词级时间时整句显示。根据实际人物调整 `speaker.scale/x/y` 与字幕位置。默认使用随包字体；如需接近样片的粗窄字体，可通过 `font.regular` / `font.bold` 指定本地字库，确保覆盖大写字幕和所有文字。
-
-`news-banner` 使用 `title` 作为红条大标题、`subline` 作为白卡副标题，必须省略 `list` 和 `headlineChanges`，prepare会拒绝这个renderer未实现的字段。顶部双图是每条任务自己的素材：在 `assets` 声明两张图片，并在 `inserts` 用 `kind:"image"` 指定本地文件、时间范围及 `x/y/width/height`；建议从 `start:0` 显示至片尾。标题保持短句，保证单行适配红条。字幕用较大白字和黑描边，不做逐词变色；按语义分短句。完整字段示例见 [news-banner-example.json](news-banner-example.json)。
-
-`editorial-split` 使用 `editorial.headSrc`、`sections` 和可选 `outro` 描述人物前景与章节。素材制作、字段示例、可调参数和检查步骤见 [杂志分屏制作](editorial-split.md)。
-
-assets只收本地路径，路径相对plan，可用本地绝对路径；先下载再登记，不把URL留给renderer。src引用asset key；prepare复制到public/assets/media并替换成工程相对路径。`font:{regular:"fonts/regular.ttf",bold:"fonts/bold.ttf"}` 覆盖默认字体，路径相对plan，必须覆盖全部可见文字。
-
-`tokenOverrides`只允许所选预设已有键，用于本条人物位置等微调，不用它声明未验证风格。
+### inserts
 
 | kind | 数据 | 用法 |
 |---|---|---|
-| image | src | 照片/截图，下方素材槽 |
-| video | src, trim可选 | 真实素材视频，静音 |
-| sticker | src | 实际含透明Alpha的图片 |
-| tiles | tiles:[{text,color?}] | 少字横向要点块 |
-| card | eyebrow?, text, suffix? | 单层数字/关键词卡 |
-| document | text, eyebrow? | PDF等引导卡 |
+| `image` | src；`motion`: `kenburns`（默认）/ `static` | 照片或截图，默认缓推 |
+| `video` | src，`trim` 可选 | 实拍，静音播放 |
+| `sticker` | src | 必须真的带透明 Alpha |
+| `tiles` | `tiles:[{text,color?}]` | 一排少字要点块 |
+| `card` | eyebrow?, text, suffix? | 单个数字或关键词卡 |
+| `document` | text, eyebrow? | PDF 等资料引导卡 |
 
-insert可设x,y,width,height,fit。fit为contain/cover；透明贴纸用contain，照片保持合理比例。card支持 `phases:[{at,text,eyebrow?,suffix?}]`，at是**全片绝对秒**，讲到数值时才切换；不是相对卡片时间。所有时间在视频/元素范围内，视频trim与时长匹配。
+- 每个 insert 都可以设 `x`、`y`、`width`、`height`、`fit`（`contain` 或 `cover`）。
+- `card` 支持 `phases:[{at,text,...}]`，其中 `at` 是全片绝对时间，讲到某个数值时再切换。
 
-emojis推荐官方Noto GIF，按帧同步；sounds是本地Mixkit/Pixabay音效，轻音量。prepare后的project.json包含style实际tokens、探测片长/尺寸、校正字幕、字体及本地素材。renderer不支持时明确报错。正式video只接受ready，draft可导stills/preview。
+## 各风格限制
+
+- **closeup-mint**：默认不加 inserts 和 emojis。`title` 用 `\n` 分行。标题出现时间由 `tokenOverrides.titleDelay` / `titleDuration` 控制，位置由 `titleTop` 控制（默认 1440）。不支持 `list` 和 `headlineChanges`。
+- **news-banner**：`title` 是红条标题，`subline` 是白卡副标题。顶部两张图用两个 `image` insert 指定位置，通常从 0 秒显示到片尾，示例见 [news-banner-example.json](news-banner-example.json)。不支持 `list` 和 `headlineChanges`。
+- **editorial-split**：用 `editorial` 字段，见 [editorial-split.md](editorial-split.md)。不支持 list、inserts、emojis 和 camera。

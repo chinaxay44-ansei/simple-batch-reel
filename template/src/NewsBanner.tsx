@@ -2,12 +2,13 @@ import React from 'react';
 import {AbsoluteFill,Audio,OffthreadVideo,Sequence,staticFile,useVideoConfig} from 'remotion';
 import {EmojiLayer,InsertLayer} from './CleanList';
 import type {Project} from './types';
+import {MusicBed,Speaker} from './fx/layers';
 
 export const NewsBanner:React.FC<{p:Project}>=({p})=>{
   const {fps}=useVideoConfig();
   const t=p.style.tokens;
   return <AbsoluteFill lang={p.language} style={{background:t.background,fontFamily:'SimpleReel,Arial,sans-serif',overflow:'hidden'}}>
-    <OffthreadVideo src={staticFile(p.speaker.src)} style={{width:'100%',height:'100%',objectFit:'cover',transform:`translate(${p.speaker.x}px,${p.speaker.y}px) scale(${p.speaker.scale})`,transformOrigin:'center center'}}/>
+    <Speaker p={p}/>
 
     <div style={{position:'absolute',top:t.titleTop,left:24,right:24,minHeight:t.bannerHeight,padding:`${t.bannerPadY}px ${t.bannerPadX}px`,borderRadius:t.bannerRadius,background:t.bannerBg,color:t.text,fontWeight:700,fontSize:t.titleSize,lineHeight:1.12,letterSpacing:t.titleTracking,textAlign:'center',boxShadow:'0 6px 18px #0005',zIndex:25,display:'flex',alignItems:'center',justifyContent:'center',gap:10,overflowWrap:'anywhere'}}>
       <span style={{textTransform:'uppercase'}}>{p.title}</span>
@@ -26,5 +27,6 @@ export const NewsBanner:React.FC<{p:Project}>=({p})=>{
       <div dir={p.direction} lang={p.language} style={{position:'absolute',top:t.captionTop,left:48,right:48,maxWidth:t.captionMaxWidth,margin:'0 auto',textAlign:'center',fontWeight:700,fontSize:t.captionSize,lineHeight:1.08,color:t.captionText,WebkitTextStroke:`${t.captionStroke}px #151515`,paintOrder:'stroke fill',textShadow:t.captionShadow,zIndex:30,overflowWrap:'anywhere'}}>{cap.text}</div>
     </Sequence>)}
     {p.sounds.map((s,i)=><Sequence key={i} from={Math.round(s.start*fps)}><Audio src={staticFile(s.src)} volume={s.volume??.14}/></Sequence>)}
+    <MusicBed p={p}/>
   </AbsoluteFill>;
 };
