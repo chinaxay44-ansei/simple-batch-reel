@@ -21,7 +21,7 @@ const Board = ({config}:{config:VideoConfig}) => {
     {rows.map((row)=><div key={row.id} style={{height:rowHeight,display:'flex',gap:width*0.007,marginBottom:gap,boxSizing:'border-box'}}>
       <div style={{width:width*layout.boardWidth*0.12,flexShrink:0,display:'flex',alignItems:'center',justifyContent:'center',
         boxSizing:'border-box',border:`${Math.max(1,width*0.0025)}px solid #e2e7e9`,background:row.color,color:row.textColor || '#fff',
-        fontFamily:'Arial, sans-serif',fontWeight:900,fontSize:Math.min(rowHeight*.57,width*.062),textAlign:'center'}}>{row.label}</div>
+        fontFamily:'Arial, sans-serif',fontWeight:900,fontSize:Math.min(rowHeight*.64,width*.070),textAlign:'center'}}>{row.label}</div>
       <div style={{flex:1,boxSizing:'border-box',border:`${Math.max(1,width*0.0025)}px solid #cbd2d4`,
         backgroundColor:'rgba(19,27,31,.55)',backgroundImage:'linear-gradient(#ffffff0a 1px,transparent 1px),linear-gradient(90deg,#ffffff0a 1px,transparent 1px)',backgroundSize:'30px 30px'}}/>
     </div>)}
@@ -60,7 +60,7 @@ const Product = ({config,item,itemIndex,lane}:{config:VideoConfig;item:Item;item
     background:'#fff',boxSizing:'border-box',border:`${Math.max(1,width*.0025)}px solid #e6edf1`,overflow:'hidden',
     boxShadow:'0 2px 5px #0009'}}>
     <Img src={staticFile(item.image)} style={{width:'90%',height:'62%',objectFit:'contain'}}/>
-    <div style={{fontFamily:'Arial, sans-serif',fontWeight:900,fontSize:Math.min(cardHeight*.23,cardWidth*.19,cardWidth*1.55/Math.max(1,item.name.length)),lineHeight:1.05,
+    <div style={{fontFamily:'Arial, sans-serif',fontWeight:900,fontSize:Math.min(cardHeight*.26,cardWidth*.22,cardWidth*1.75/Math.max(1,item.name.length)),lineHeight:1.05,
       color:'#132c41',textAlign:'center',maxWidth:'96%',overflow:'hidden',whiteSpace:'nowrap'}}>{item.name}</div>
   </div>;
 };
@@ -73,7 +73,7 @@ const Subtitle = ({config}:{config:VideoConfig}) => {
   return <div style={{position:'absolute',left:width*(layout.boardLeft+.12),top:height*layout.captionTop,
     width:width*(layout.boardWidth-.12),height:height*layout.captionHeight,display:'flex',alignItems:'center',
     justifyContent:'center',pointerEvents:'none'}}>
-    <div style={{fontFamily:'Arial, sans-serif',fontSize:width*.0435,fontWeight:800,lineHeight:1.18,
+    <div style={{fontFamily:'Arial, sans-serif',fontSize:width*.051,fontWeight:800,lineHeight:1.18,
       textAlign:'center',color:'white',textShadow:'0 3px 7px rgba(0,0,0,.95)',WebkitTextStroke:'2px rgba(0,0,0,.85)',
       paintOrder:'stroke fill',padding:'12px 20px',whiteSpace:'normal'}}>{cue.text}</div>
   </div>;
@@ -87,8 +87,8 @@ export const RankingVideo = ({config}:Props) => {
     {config.video ? <OffthreadVideo src={staticFile(config.video)} style={{width:'100%',height:'100%',objectFit:'cover'}}/> :
       <AbsoluteFill style={{background:'linear-gradient(135deg,#40515d,#94a8ae)'}}/>}
     <div style={{position:'absolute',left:config.width*.05,right:config.width*.05,top:config.height*.06,textAlign:'center',fontFamily:'Arial, sans-serif',fontWeight:900,textShadow:'0 5px 8px #000b'}}>
-      <div style={{fontSize:config.width*.049,color:'#fff'}}>{config.titleTop}</div>
-      <div style={{fontSize:config.width*.067,color:'#ffeb3b'}}>{config.titleHighlight}</div>
+      <div style={{fontSize:config.width*.057,color:'#fff'}}>{config.titleTop}</div>
+      <div style={{fontSize:config.width*.077,color:'#ffeb3b'}}>{config.titleHighlight}</div>
     </div>
     <Board config={config}/>
     {config.items.map((item,index)=><Product key={`${index}-${item.name}`} config={config} item={item} itemIndex={index} lane={assignments[index]}/>)}
@@ -99,7 +99,7 @@ export const RankingVideo = ({config}:Props) => {
 export const RankingCover = (props:Props) => {
   const c=props.config;
   if(!c)return null;
-  return <AbsoluteFill><RankingVideo {...props}/><div style={{position:'absolute',top:c.height*.19,left:c.width*.05,right:c.width*.05,textAlign:'center',fontFamily:'Arial,sans-serif',fontWeight:900,fontSize:c.width*.085,lineHeight:1.12,color:'#ffeb3b',textShadow:'0 4px 10px #000',background:'rgba(0,0,0,.75)',padding:'12px 18px',overflowWrap:'anywhere'}}>{c.cover?.title || c.titleHighlight || c.titleTop}</div></AbsoluteFill>;
+  return <AbsoluteFill><RankingVideo {...props}/><div style={{position:'absolute',top:c.height*.19,left:c.width*.05,right:c.width*.05,textAlign:'center',fontFamily:'Arial,sans-serif',fontWeight:900,fontSize:c.width*.097,lineHeight:1.12,color:'#ffeb3b',textShadow:'0 4px 10px #000',background:'rgba(0,0,0,.75)',padding:'12px 18px',overflowWrap:'anywhere'}}>{c.cover?.title || c.titleHighlight || c.titleTop}</div></AbsoluteFill>;
 };
 
 

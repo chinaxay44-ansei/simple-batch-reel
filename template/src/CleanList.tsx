@@ -30,15 +30,15 @@ export const InsertLayer:React.FC<{p:Project;item:Insert}>=({p,item})=>{
     {item.kind==='video'&&<OffthreadVideo src={asset(item.src!)} muted trimBefore={Math.round((item.trim??0)*fps)} style={{width:'100%',height:'100%',objectFit:item.fit??'cover',boxShadow:'0 4px 15px #0006'}}/>}
     {sticker&&<Img src={asset(item.src!)} style={{width:'100%',height:'100%',objectFit:'contain',filter:'drop-shadow(0 7px 10px #0005)'}}/>}
     {item.kind==='tiles'&&<div style={{height:'100%',display:'flex',gap:14,alignItems:'center',justifyContent:'center'}}>
-      {(item.tiles??[]).map((s,i)=><div key={i} style={{flex:1,minWidth:0,height:170,background:s.color??t.cardBg,display:'flex',alignItems:'center',justifyContent:'center',padding:12,fontSize:29,fontWeight:700,color:t.cardText,textAlign:'center',transform:`translateY(${Math.sin(f/10+i)*4}px)`,boxShadow:'0 5px 15px #0004'}}>{s.text}</div>)}
+      {(item.tiles??[]).map((s,i)=><div key={i} style={{flex:1,minWidth:0,height:170,background:s.color??t.cardBg,display:'flex',alignItems:'center',justifyContent:'center',padding:12,fontSize:34,fontWeight:700,color:t.cardText,textAlign:'center',transform:`translateY(${Math.sin(f/10+i)*4}px)`,boxShadow:'0 5px 15px #0004'}}>{s.text}</div>)}
     </div>}
     {item.kind==='card'&&<div dir={p.direction} style={{height:'100%',background:t.cardBg,color:t.cardText,display:'flex',flexDirection:'column',alignItems:'center',justifyContent:'center',padding:22,boxShadow:'0 4px 16px #0005',textAlign:'center'}}>
-      {phase.eyebrow&&<div style={{fontSize:32}}>{phase.eyebrow}</div>}
-      <div style={{fontWeight:700,fontSize:phase.suffix?105:69,letterSpacing:phase.suffix?-5:-1,lineHeight:1.1,overflowWrap:'anywhere'}}>{phase.text}<span style={{fontSize:72}}>{phase.suffix}</span></div>
+      {phase.eyebrow&&<div style={{fontSize:38}}>{phase.eyebrow}</div>}
+      <div style={{fontWeight:700,fontSize:phase.suffix?118:80,letterSpacing:phase.suffix?-5:-1,lineHeight:1.1,overflowWrap:'anywhere'}}>{phase.text}<span style={{fontSize:83}}>{phase.suffix}</span></div>
     </div>}
     {item.kind==='document'&&<div dir={p.direction} style={{height:'100%',background:t.cardBg,color:t.cardText,display:'flex',alignItems:'center',justifyContent:'center',gap:30,padding:22,boxShadow:'0 4px 16px #0005'}}>
-      <div style={{flexShrink:0,width:115,height:151,border:`4px solid ${t.cardText}`,paddingTop:28,textAlign:'center',fontSize:35,fontWeight:700,transform:'rotate(-5deg)'}}>PDF<div style={{margin:'17px 17px 0',height:4,background:'#999'}}/><div style={{margin:'10px 17px',height:4,background:'#999'}}/></div>
-      <div>{phase.eyebrow&&<div style={{fontSize:32}}>{phase.eyebrow}</div>}<div style={{fontSize:74,fontWeight:700,lineHeight:1.1}}>{phase.text}</div></div>
+      <div style={{flexShrink:0,width:115,height:151,border:`4px solid ${t.cardText}`,paddingTop:28,textAlign:'center',fontSize:41,fontWeight:700,transform:'rotate(-5deg)'}}>PDF<div style={{margin:'17px 17px 0',height:4,background:'#999'}}/><div style={{margin:'10px 17px',height:4,background:'#999'}}/></div>
+      <div>{phase.eyebrow&&<div style={{fontSize:38}}>{phase.eyebrow}</div>}<div style={{fontSize:85,fontWeight:700,lineHeight:1.1}}>{phase.text}</div></div>
     </div>}
   </div>;
 };
@@ -60,7 +60,7 @@ export const CleanList:React.FC<{p:Project}>=({p})=>{
     </div>
     <div style={{position:'absolute',top:t.listTop,left:t.listLeft,color:t.text,fontWeight:700,textShadow:'0 2px 5px #0009',zIndex:15}}>
       {p.list.map((item,i)=>{const v=ease((sec-item.at)/.20);return <div key={i} style={{height:t.listGap,display:'flex',gap:9,alignItems:'center',whiteSpace:'nowrap'}}>
-        <span style={{fontSize:t.numberSize,width:49}}>{i+1}.</span><span style={{fontSize:t.listSize,letterSpacing:-.6,opacity:v,transform:`translateX(${(1-v)*-9}px)`}}>{item.text}</span>
+        <span style={{fontSize:t.numberSize,width:58}}>{i+1}.</span><span style={{fontSize:t.listSize,letterSpacing:-.6,opacity:v,transform:`translateX(${(1-v)*-9}px)`}}>{item.text}</span>
       </div>})}
     </div>
     {p.inserts.map((item,i)=><Sequence key={i} from={Math.round(item.start*fps)} durationInFrames={Math.max(1,Math.round(item.end*fps)-Math.round(item.start*fps))}><InsertLayer p={p} item={item}/></Sequence>)}

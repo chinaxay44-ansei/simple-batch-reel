@@ -2,10 +2,10 @@
   "id":"closeup-mint","name":"近景薄荷字幕风","renderer":"closeup-mint",
   "tokens":{
     "background":"#151515","text":"#111111",
-    "titleTop":1440,"titleSize":68,"sublineSize":52,"titleTracking":0,"titleDelay":0.5,"titleDuration":5.1,
-    "captionTop":1010,"captionSize":58,"captionMaxWidth":990,"captionPadX":0,"captionPadY":0,
+    "titleTop":1440,"titleSize":80,"sublineSize":61,"titleTracking":0,"titleDelay":0.5,"titleDuration":5.1,
+    "captionTop":1010,"captionSize":68,"captionMaxWidth":990,"captionPadX":0,"captionPadY":0,
     "captionBg":"transparent","captionText":"#ffffff","captionAccent":"#80e0d3","captionStroke":6,
-    "listTop":805,"listLeft":108,"listSize":31,"numberSize":50,"listGap":74,
+    "listTop":805,"listLeft":108,"listSize":37,"numberSize":59,"listGap":74,
     "imageX":670,"imageY":125,"imageWidth":260,"imageHeight":200,
     "stickerX":670,"stickerY":125,"stickerWidth":260,"stickerHeight":200,
     "cardBg":"#faf9f5","cardText":"#181818"

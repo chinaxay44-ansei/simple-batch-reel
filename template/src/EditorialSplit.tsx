@@ -26,9 +26,9 @@ export const EditorialSplit:React.FC<{p:Project}>=({p})=>{
     {outro&&sec>=outro.at?<>
       <OffthreadVideo src={staticFile(p.speaker.src)} style={{width:'100%',height:'100%',objectFit:'cover'}}/>
       <div dir={p.direction} style={{position:'absolute',left:96,right:96,top:1200,background:'#45593edc',borderRadius:28,padding:'26px 30px',textAlign:'center',color:'#fefad7'}}>
-        {outro.eyebrow&&<div style={{fontSize:40}}>{outro.eyebrow}</div>}
-        <div style={{fontWeight:900,fontSize:108,lineHeight:1,overflowWrap:'anywhere'}}>{outro.title}</div>
-        {outro.subline&&<div style={{fontSize:36}}>{outro.subline}</div>}
+        {outro.eyebrow&&<div style={{fontSize:47}}>{outro.eyebrow}</div>}
+        <div style={{fontWeight:900,fontSize:124,lineHeight:1,overflowWrap:'anywhere'}}>{outro.title}</div>
+        {outro.subline&&<div style={{fontSize:42}}>{outro.subline}</div>}
       </div>
       {caption&&<div dir={p.direction} style={{position:'absolute',top:1660,left:70,right:70,textAlign:'center',fontSize:t.captionSize,lineHeight:1.12,fontWeight:700,color:'#fff',textShadow:'0 2px 5px #000,0 2px 10px #000'}}>{caption.text}</div>}
     </>:<>

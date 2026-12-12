@@ -1,9 +1,9 @@
 {
   "id":"editorial-split","name":"奶油绿杂志分屏风","renderer":"editorial-split",
   "tokens":{
-    "background":"#fefad7","text":"#45593e","titleTop":300,"titleSize":255,"sublineSize":64,"titleTracking":-12,
-    "captionTop":700,"captionSize":51,"captionMaxWidth":780,"captionPadX":0,"captionPadY":0,"captionBg":"transparent","captionText":"#45593e","captionAccent":"#45593e",
-    "listTop":805,"listLeft":108,"listSize":31,"numberSize":50,"listGap":74,
+    "background":"#fefad7","text":"#45593e","titleTop":300,"titleSize":280,"sublineSize":76,"titleTracking":-12,
+    "captionTop":700,"captionSize":60,"captionMaxWidth":780,"captionPadX":0,"captionPadY":0,"captionBg":"transparent","captionText":"#45593e","captionAccent":"#45593e",
+    "listTop":805,"listLeft":108,"listSize":37,"numberSize":59,"listGap":74,
     "imageX":30,"imageY":1150,"imageWidth":1020,"imageHeight":770,"speakerOffsetY":-740,"editorialSublineTop":512,
     "stickerX":30,"stickerY":880,"stickerWidth":1020,"stickerHeight":270,"cardBg":"#fefad7","cardText":"#45593e"
   },

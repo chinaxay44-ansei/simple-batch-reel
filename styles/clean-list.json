@@ -4,10 +4,10 @@
   "renderer":"clean-list",
   "tokens":{
     "background":"#151515","text":"#ffffff",
-    "titleTop":252,"titleSize":86,"sublineSize":34,"titleTracking":-3,
-    "captionTop":1203,"captionSize":40,"captionMaxWidth":940,"captionPadX":16,"captionPadY":9,
+    "titleTop":252,"titleSize":101,"sublineSize":40,"titleTracking":-3,
+    "captionTop":1203,"captionSize":47,"captionMaxWidth":940,"captionPadX":16,"captionPadY":9,
     "captionBg":"#050505","captionText":"#ffffff","captionAccent":"#F6E34C",
-    "listTop":805,"listLeft":108,"listSize":31,"numberSize":50,"listGap":74,
+    "listTop":805,"listLeft":108,"listSize":37,"numberSize":59,"listGap":74,
     "imageX":228,"imageY":1320,"imageWidth":624,"imageHeight":392,
     "stickerX":275,"stickerY":1300,"stickerWidth":530,"stickerHeight":480,
     "cardBg":"#faf9f5","cardText":"#181818"

@@ -33,11 +33,11 @@ const Cover:React.FC=()=>{
   const news=project.style.renderer==='news-banner';
   const editorial=project.style.renderer==='editorial-split';
   const colors=editorial?editorialColors(project,frame/fps):null;
-  const titleSize=Math.min(116,Math.max(76,t.titleSize*1.5));
+  const titleSize=Math.min(134,Math.max(88,t.titleSize*1.5));
   const top=editorial?640:news?190:mint?180:190;
   return <AbsoluteFill>
     <Scene/>
-    <div dir={project.direction} style={{position:'absolute',top,left:editorial?100:40,right:editorial?100:40,zIndex:100,textAlign:'center',fontFamily:'SimpleReel,sans-serif',fontWeight:editorial?900:700,fontSize:editorial?90:titleSize,lineHeight:1.08,overflowWrap:'anywhere',whiteSpace:editorial?'pre-line':undefined,fontOpticalSizing:editorial?'none':undefined,fontVariationSettings:editorial?'"opsz" 8':undefined,color:editorial?colors!.fg:mint?'#111':t.text,textShadow:editorial||mint?'none':'0 4px 8px #000b',letterSpacing:editorial?0:t.titleTracking}}>
+    <div dir={project.direction} style={{position:'absolute',top,left:editorial?100:40,right:editorial?100:40,zIndex:100,textAlign:'center',fontFamily:'SimpleReel,sans-serif',fontWeight:editorial?900:700,fontSize:editorial?104:titleSize,lineHeight:1.08,overflowWrap:'anywhere',whiteSpace:editorial?'pre-line':undefined,fontOpticalSizing:editorial?'none':undefined,fontVariationSettings:editorial?'"opsz" 8':undefined,color:editorial?colors!.fg:mint?'#111':t.text,textShadow:editorial||mint?'none':'0 4px 8px #000b',letterSpacing:editorial?0:t.titleTracking}}>
       {editorial?<span style={{display:'block',background:colors!.bg,padding:'22px 20px'}}>{project.cover?.title??project.title}</span>
         :mint?<span style={{display:'inline-block',background:'#fff',borderRadius:24,padding:'14px 26px',boxShadow:'0 5px 18px #0006'}}>{project.cover?.title??project.title}</span>
         :news?<span style={{display:'inline-block',maxWidth:'100%',background:t.bannerBg??'#ed1936',borderRadius:t.bannerRadius??18,padding:'18px 28px',boxShadow:'0 6px 18px #0008'}}>{project.cover?.title??project.title}</span>
